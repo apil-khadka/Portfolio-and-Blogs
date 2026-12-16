@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, formatIsoDate, getSortedPosts } from '../lib/blog';
+import { getSitemapGraph } from '../lib/schema';
+import { SITE, canonicalUrl } from '../lib/site';
+
+const posts = await getSortedPosts();
+const schema = getSitemapGraph();
+
+const PAGE_LINKS = [
+  {
+    href: '/',
+    title: 'home',
+    description: 'Portfolio overview, featured systems builds, recent blog posts, and experience highlights.',
+  },
+  {
+    href: '/projects/',
+    title: 'projects',
+    description: 'Filterable catalog of robotics, firmware, PCB design, and systems software projects.',
+  },
+  {
+    href: '/blog/',
+    title: 'blog',
+    description: 'Engineering deep dives on embedded hardware, LoRa RF, binary parsers, and computer networks.',
+  },
+  {
+    href: '/about/',
+    title: 'about & cv',
+    description: 'Experience, Tribhuvan University education, honors, certificates, and technical stack.',
+  },
+  {
+    href: '/sitemap/',
+    title: 'sitemap',
+    description: 'HTML directory of all portfolio pages, technical writeups, feeds, and discovery endpoints.',
+  },
+];
+
+const FEED_LINKS = [
+  {
+    href: '/sitemap.xml',
+    title: 'sitemap.xml',
+    description: 'Standard root XML sitemap index referencing sitemap-0.xml.',
+  },
+  {
+    href: '/sitemap-index.xml',
+    title: 'sitemap-index.xml',
+    description: 'Generated Astro XML sitemap index.',
+  },
+  {
+    href: '/sitemap-0.xml',
+    title: 'sitemap-0.xml',
+    description: 'Complete XML URL set with lastmod, changefreq, and priority metadata.',
+  },
+  {
+    href: '/rss.xml',
+    title: 'rss.xml',
+    description: 'RSS 2.0 feed of published engineering blog posts.',
+  },
+  {
+    href: '/llms.txt',
+    title: 'llms.txt',
+    description: 'Concise AI-readable site index with profile, projects, and article summaries.',
+  },
+  {
+    href: '/llms-full.txt',
+    title: 'llms-full.txt',
+    description: 'Full-corpus Markdown export of portfolio bio, project details, and article text.',
+  },
+  {
+    href: '/robots.txt',
+    title: 'robots.txt',
+    description: 'Search and AI crawler access directives and sitemap location.',
+  },
+  {
+    href: '/manifest.webmanifest',
+    title: 'manifest.webmanifest',
+    description: 'Web application manifest with site metadata and icons.',
+  },
+];
+---
+
+<BaseLayout
+  title={`Sitemap | ${SITE.name}`}
+  description="Complete HTML sitemap of Siddartha Gupta's portfolio pages, technical blog articles, RSS feed, XML sitemaps, and AI discovery files."
+  image="/og/sitemap.png"
+  imageAlt="Site Directory and Feeds — Siddartha Gupta"
+  canonical={canonicalUrl('/sitemap/')}
+  schema={schema}
+>
+  <section class="site-shell page-header">
+    <h1 class="page-title">sitemap.</h1>
+    <p class="page-lead">
+      Directory of every page, engineering article, XML sitemap, RSS feed, and machine-readable endpoint on this site.
+    </p>
+  </section>
+
+  <section class="site-shell section-block" aria-labelledby="sitemap-pages-heading">
+    <div class="section-head">
+      <h2 id="sitemap-pages-heading" class="section-title">pages.</h2>
+    </div>
+
+    <div class="stack-list">
+      {
+        PAGE_LINKS.map((item) => (
+          <div class="entry-row">
+            <div class="entry-head">
+              <h3 class="entry-title">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <span class="entry-period">{item.href}</span>
+            </div>
+            <p class="entry-sub">{item.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="sitemap-articles-heading">
+    <div class="section-head">
+      <h2 id="sitemap-articles-heading" class="section-title">articles.</h2>
+      <a href="/blog/" class="text-link">all posts →</a>
+    </div>
+
+    <div class="stack-list">
+      {
+        posts.map((post) => (
+          <div class="entry-row">
+            <div class="entry-head">
+              <h3 class="entry-title">
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              </h3>
+              <span class="entry-period">
+                <time datetime={formatIsoDate(post.data.publishedAt)}>{formatDate(post.data.publishedAt)}</time>
+              </span>
+            </div>
+            <p class="entry-sub">{post.data.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="sitemap-feeds-heading">
+    <div class="section-head">
+      <h2 id="sitemap-feeds-heading" class="section-title">feeds &amp; discovery.</h2>
+    </div>
+
+    <div class="stack-list">
+      {
+        FEED_LINKS.map((item) => (
+          <div class="entry-row">
+            <div class="entry-head">
+              <h3 class="entry-title">
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <span class="entry-period">{item.href}</span>
+            </div>
+            <p class="entry-sub">{item.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

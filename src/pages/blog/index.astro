@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  countWords,
+  estimateReadingMinutes,
+  formatDate,
+  formatIsoDate,
+  getSortedPosts,
+  toBlogSchemaInput,
+} from '../../lib/blog';
+import { UPCOMING_POST } from '../../lib/data';
+import { getMediaDimensions } from '../../lib/media';
+import { getBlogIndexGraph } from '../../lib/schema';
+import { SITE, canonicalUrl } from '../../lib/site';
+
+const posts = await getSortedPosts();
+const coverDims = getMediaDimensions('/images/projects/foldit.webp');
+const schema = getBlogIndexGraph(posts.map(toBlogSchemaInput));
+---
+
+<BaseLayout
+  title={`Blogs | ${SITE.name}`}
+  description="Technical writeups and engineering logs on Deskbot hardware CAD, C MIDI parsing, LoRa off-grid links, and how web apps turn into browser DOM."
+  image="/og/blog.png"
+  imageAlt="Engineering Blog by Siddartha Gupta"
+  canonical={canonicalUrl('/blog/')}
+  schema={schema}
+>
+  <section class="site-shell page-header">
+    <h1 class="page-title">blogs.</h1>
+    <p class="page-lead">
+      Engineering notes on hardware iterations, low-level parsers, wireless protocols, and how software
+      stacks really work underneath.
+    </p>
+    <div class="mt-md">
+      <a href="/rss.xml" class="text-link">subscribe via rss.xml ↗</a>
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-label="Published articles">
+    <div class="grid-2">
+      {
+        posts.map((post) => {
+          const mins = estimateReadingMinutes(countWords(post.body));
+          return (
+            <article class="card">
+              <a href={`/blog/${post.id}/`} class="card-media" aria-label={`Read ${post.data.title}`}>
+                <img
+                  src={post.data.coverImage}
+                  alt={post.data.coverAlt}
+                  width={coverDims.width}
+                  height={coverDims.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>{post.data.category}</span>
+                  <span class="meta-pair">
+                    <time datetime={formatIsoDate(post.data.publishedAt)}>
+                      {formatDate(post.data.publishedAt)}
+                    </time>
+                    <span>{mins} min read</span>
+                  </span>
+                </div>
+                <h2 class="card-title">
+                  <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                </h2>
+                <p class="card-desc">{post.data.description}</p>
+                <div class="card-foot">
+                  <a href={`/blog/${post.id}/`} class="text-link">
+                    read article →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+
+      <article class="card" aria-label="Upcoming article">
+        <div class="card-media">
+          <img
+            src="/images/projects/foldit.webp"
+            alt="Foldit Linux CLI tool preview banner"
+            width={coverDims.width}
+            height={coverDims.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>Systems &amp; CLI</span>
+            <span>{UPCOMING_POST.status}</span>
+          </div>
+          <h2 class="card-title">{UPCOMING_POST.title}</h2>
+          <p class="card-desc">{UPCOMING_POST.description}</p>
+          <div class="card-foot">
+            <a
+              href="https://github.com/awakesid/foldit"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-link"
+            >
+              inspect foldit repo ↗
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

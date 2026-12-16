@@ -1,355 +1,227 @@
 ---
-import BaseHead from "../components/BaseHead.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { countWords, estimateReadingMinutes, formatDate, formatIsoDate, getSortedPosts } from '../lib/blog';
+import { AWARDS, EXPERIENCE, PROJECTS, SKILLS } from '../lib/data';
+import { getMediaDimensions } from '../lib/media';
+import { getHomeGraph } from '../lib/schema';
+import { SITE, canonicalUrl } from '../lib/site';
+
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+const posts = await getSortedPosts();
+const heroVideoDims = getMediaDimensions('/videos/hero-micromouse.mp4');
+const portraitDims = getMediaDimensions('/images/hero/siddartha-gupta.webp');
+const coverDims = getMediaDimensions('/images/blog/deskbot/cover.webp');
+const schema = getHomeGraph();
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead
-			title="Siddartha Gupta | robots, firmware, webapps, embedded systems"
-			description="Portfolio of Siddartha Gupta, a builder and designer of robots, firmware, webapps, and embedded systems."
-		/>
-		<link rel="stylesheet" href="/styles.css" />
-	</head>
-	<body>
-		<main class="container">
-			<!-- Top navigation -->
-			<nav class="nav">
-				<a href="/" class="home-link">
-					<svg
-						class="homeicon"
-						xmlns="http://www.w3.org/2000/svg"
-						width="32"
-						height="32"
-						viewBox="0 0 24 24"
-						preserveAspectRatio="xMinYMid meet"
-					>
-						<g transform="translate(-4, 0)">
-							<path
-								fill="currentColor"
-								d="M4 21V9l8-6l8 6v12h-6v-7h-4v7z"></path>
-						</g>
-					</svg>
-				</a>
+<BaseLayout
+  title={SITE.defaultTitle}
+  description={SITE.defaultDescription}
+  image="/og/default.png"
+  imageAlt="Siddartha Gupta — Robots, Firmware, Web Apps & Embedded Systems"
+  canonical={canonicalUrl('/')}
+  schema={schema}
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/images/hero/micromouse-poster.webp" />
+  </Fragment>
 
-				<a href="/project" class="project-link">
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="32"
-						height="32"
-						viewBox="0 0 512 512"
-					>
-						<path
-							fill="currentColor"
-							fill-rule="evenodd"
-							d="m85.333 160.617l128-74l.043.025L256 62l-42.667-24.666L42.667 136v197.333L85.333 358zm87.581 23.701l104.419-60.367l104.43 60.373l-104.419 60.368zm-23.581 35.651V346.05L256 407.716v-126.08zm256 126.081l-106.667 61.666V281.649l106.667-61.667zm-128-271.383L448 173.333v197.334l-170.667 98.667l-170.666-98.667V173.333z"
-							clip-rule="evenodd"></path>
-					</svg>
-				</a>
+  <section class="site-shell hero-section" aria-labelledby="hero-heading">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-heading" class="hero-h1">siddartha gupta,</h1>
 
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="32"
-					height="32"
-					viewBox="0 0 24 24"
-					id="darkModeToggle"
-				>
-					<path
-						fill="currentColor"
-						d="M12 17q-2.075 0-3.537-1.463T7 12t1.463-3.537T12 7t3.538 1.463T17 12t-1.463 3.538T12 17m-7-4H1v-2h4zm18 0h-4v-2h4zM11 5V1h2v4zm0 18v-4h2v4zM6.4 7.75L3.875 5.325L5.3 3.85l2.4 2.5zm12.3 12.4l-2.425-2.525L17.6 16.25l2.525 2.425zM16.25 6.4l2.425-2.525L20.15 5.3l-2.5 2.4zM3.85 18.7l2.525-2.425L7.75 17.6l-2.425 2.525z"
-					></path>
-				</svg>
+        <p class="hero-lines">
+          i build &amp; design robots, firmware, webapps, and embedded systems.
+        </p>
 
-				<a href="/blog" class="blog-link">
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						width="32"
-						height="32"
-						viewBox="0 0 20 20"
-						preserveAspectRatio="xMinYMid meet"
-					>
-						<g transform="translate(1.8, 0)">
-							<path
-								fill="currentColor"
-								d="m16.89 1.2l1.41 1.41c.39.39.39 1.02 0 1.41L14 8.33V18H3V3h10.67l1.8-1.8c.4-.39 1.03-.4 1.42 0m-5.66 8.48l5.37-5.36l-1.42-1.42l-5.36 5.37l-.71 2.12z"
-							></path>
-						</g>
-					</svg>
-				</a>
-			</nav>
+        <p class="hero-summary">
+          Electronics, Communication and Information Engineer based in {SITE.location.city},{' '}
+          {SITE.location.country}, working with ESP32/STM32 firmware, custom PCBs, ROS 2, and Linux systems.
+        </p>
 
-			<div class="line">
-				<hr />
-			</div>
-			<!-- Hero Image -->
-			<div class="heroimage" id="banner">
-				<img
-					class="hero"
-					src="/.netlify/images?url=/assets/mm.gif"
-					alt="Siddhartha Gupta"
-				/>
-			</div>
-			<!-- Text -->
-			<div class="intro">
-				<p><strong>siddartha gupta,</strong></p>
-				<p>i build & design,</p>
-				<p>robots,</p>
-				<p>firmware,</p>
-				<p>webapps,</p>
-				<p>embedded systems.</p>
-			</div>
+        <div class="hero-actions">
+          <a href="/projects/" class="btn btn-primary">projects</a>
+          <a href="/blog/" class="text-link">blog →</a>
+          <a href="/about/" class="text-link">about &amp; cv →</a>
+        </div>
 
-			<!-- Socials -->
-			<footer class="socials">
-				<div class="spart">
-					<a
-						href="https://github.com/awakesid"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-						>
-							<mask
-								id="SVGtXXaGeHA"
-								width="24"
-								height="24"
-								x="0"
-								y="0"
-							>
-								<g fill="#fff">
-									<ellipse cx="9.5" cy="9" rx="1.5" ry="1"
-									></ellipse>
-									<ellipse cx="14.5" cy="9" rx="1.5" ry="1"
-									></ellipse>
-								</g>
-							</mask>
-							<g
-								fill="none"
-								stroke="currentColor"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-							>
-								<path
-									stroke-dasharray="32"
-									stroke-dashoffset="32"
-									d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										dur="0.7s"
-										values="32;0"></animate>
-								</path>
-								<path
-									stroke-dasharray="10"
-									stroke-dashoffset="10"
-									d="M9 19c-1.406 0-2.844-.563-3.688-1.188C4.47 17.188 4.22 16.157 3 15.5"
-								>
-									<animate
-										attributeName="d"
-										dur="3s"
-										repeatCount="indefinite"
-										values="M9 19c-1.406 0-2.844-.563-3.688-1.188C4.47 17.188 4.22 16.157 3 15.5;M9 19c-1.406 0-3-.5-4-.5-.532 0-1 0-2-.5;M9 19c-1.406 0-2.844-.563-3.688-1.188C4.47 17.188 4.22 16.157 3 15.5"
-									></animate>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.8s"
-										dur="0.2s"
-										values="10;0"></animate>
-								</path>
-							</g>
-							<rect
-								width="8"
-								height="4"
-								x="8"
-								y="11"
-								fill="currentColor"
-								mask="url(#SVGtXXaGeHA)"
-							>
-								<animate
-									attributeName="y"
-									dur="10s"
-									keyTimes="0;0.45;0.46;0.54;0.55;1"
-									repeatCount="indefinite"
-									values="11;11;7;7;11;11"></animate>
-							</rect>
-						</svg>
-					</a>
+        <SocialLinks class="hero-socials" />
+      </div>
 
-					<a
-						href="https://www.linkedin.com/in/siddartha-gupta/"
-						target="_blank"
-					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-						>
-							<circle
-								cx="4"
-								cy="4"
-								r="2"
-								fill="currentColor"
-								fill-opacity="0"
-							>
-								<animate
-									fill="freeze"
-									attributeName="fill-opacity"
-									dur="0.15s"
-									values="0;1"></animate>
-							</circle>
-							<g
-								fill="none"
-								stroke="currentColor"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="4"
-							>
-								<path
-									stroke-dasharray="12"
-									stroke-dashoffset="12"
-									d="M4 10v10"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.15s"
-										dur="0.2s"
-										values="12;0"></animate>
-								</path>
-								<path
-									stroke-dasharray="12"
-									stroke-dashoffset="12"
-									d="M10 10v10"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.45s"
-										dur="0.2s"
-										values="12;0"></animate>
-								</path>
-								<path
-									stroke-dasharray="24"
-									stroke-dashoffset="24"
-									d="M10 15c0 -2.76 2.24 -5 5 -5c2.76 0 5 2.24 5 5v5"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.65s"
-										dur="0.2s"
-										values="24;0"></animate>
-								</path>
-							</g>
-						</svg>
-					</a>
+      <div class="hero-media">
+        <button
+          type="button"
+          id="heroToggle"
+          class="hero-frame"
+          aria-label="Switch hero visual between micromouse robot run and portrait photo"
+          aria-pressed="false"
+        >
+          <div class="hero-viewport">
+            <video
+              data-channel="robot"
+              autoplay
+              loop
+              muted
+              playsinline
+              width={heroVideoDims.width}
+              height={heroVideoDims.height}
+              poster="/images/hero/micromouse-poster.webp"
+              aria-label="Autonomous micromouse robot solving a maze"
+            >
+              <source src="/videos/hero-micromouse.mp4" type="video/mp4" />
+              <source src="/videos/hero-micromouse.webm" type="video/webm" />
+            </video>
+            <img
+              data-channel="portrait"
+              hidden
+              src="/images/hero/siddartha-gupta.webp"
+              alt="Portrait of Siddartha Gupta"
+              width={portraitDims.width}
+              height={portraitDims.height}
+              decoding="async"
+            />
+          </div>
+          <span class="hero-caption-bar">
+            <span id="heroChannelLabel">micromouse</span>
+            <span>click to toggle ↻</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-					<div class="tooltip" id="mailBtn">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-						>
-							<g
-								fill="none"
-								stroke="currentColor"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-							>
-								<path
-									stroke-dasharray="64"
-									stroke-dashoffset="64"
-									d="M4 5h16c0.55 0 1 0.45 1 1v12c0 0.55 -0.45 1 -1 1h-16c-0.55 0 -1 -0.45 -1 -1v-12c0 -0.55 0.45 -1 1 -1Z"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										dur="0.6s"
-										values="64;0"></animate>
-								</path>
-								<path
-									stroke-dasharray="24"
-									stroke-dashoffset="24"
-									d="M3 6.5l9 5.5l9 -5.5"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.6s"
-										dur="0.2s"
-										values="24;0"></animate>
-								</path>
-							</g>
-						</svg>
-						<span class="tooltip-text">copied!</span>
-					</div>
-					<a
-						href="/assets/Siddartha_Gupta_Resume.pdf"
-						download="Siddartha_Gupta_Resume.pdf"
-					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-						>
-							<g
-								fill="none"
-								stroke="currentColor"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-							>
-								<path
-									stroke-dasharray="64"
-									stroke-dashoffset="64"
-									d="M12 4l7 0c0.55 0 1 0.45 1 1l0 14c0 0.55 -0.44 1 -1 1l-14 0c-0.55 0 -1 -0.45 -1 -1l0 -14c0 -0.55 0.45 -1 1 -1Z"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										dur="0.6s"
-										values="64;0"></animate>
-								</path>
-								<path
-									stroke-dasharray="12"
-									stroke-dashoffset="12"
-									d="M12 7l0 9.5"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.7s"
-										dur="0.2s"
-										values="12;0"></animate>
-								</path>
-								<path
-									stroke-dasharray="8"
-									stroke-dashoffset="8"
-									d="M12 17l4 -4M12 17l-4 -4"
-								>
-									<animate
-										fill="freeze"
-										attributeName="stroke-dashoffset"
-										begin="0.9s"
-										dur="0.2s"
-										values="8;0"></animate>
-								</path>
-							</g>
-						</svg>
-					</a>
-				</div>
-			</footer>
-		</main>
-		<script src="/scripts.js" defer></script>
-	</body>
-</html>
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="featured-projects-heading">
+    <div class="section-head">
+      <h2 id="featured-projects-heading" class="section-title">selected systems.</h2>
+      <a href="/projects/" class="text-link">all {PROJECTS.length} projects →</a>
+    </div>
+
+    <div class="grid-2">
+      {featuredProjects.map((project) => <ProjectCard project={project} variant="featured" />)}
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="latest-writing-heading">
+    <div class="section-head">
+      <h2 id="latest-writing-heading" class="section-title">latest writing.</h2>
+      <a href="/blog/" class="text-link">all articles &amp; rss →</a>
+    </div>
+
+    <div class="grid-2">
+      {
+        posts.map((post) => {
+          const mins = estimateReadingMinutes(countWords(post.body));
+          return (
+            <article class="card">
+              <a href={`/blog/${post.id}/`} class="card-media" aria-label={`Read ${post.data.title}`}>
+                <img
+                  src={post.data.coverImage}
+                  alt={post.data.coverAlt}
+                  width={coverDims.width}
+                  height={coverDims.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>{post.data.category}</span>
+                  <span class="meta-pair">
+                    <time datetime={formatIsoDate(post.data.publishedAt)}>
+                      {formatDate(post.data.publishedAt)}
+                    </time>
+                    <span>{mins} min</span>
+                  </span>
+                </div>
+                <h3 class="card-title">
+                  <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                </h3>
+                <p class="card-desc">{post.data.description}</p>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="credentials-heading">
+    <div class="section-head">
+      <h2 id="credentials-heading" class="section-title">experience &amp; honors.</h2>
+      <a href="/about/" class="text-link">full cv &amp; certificates →</a>
+    </div>
+
+    <div class="two-col-split">
+      <div>
+        <h3 class="subhead-quiet">recent experience</h3>
+        <div class="stack-list">
+          {
+            EXPERIENCE.map((item) => (
+              <div class="entry-row">
+                <div class="entry-head">
+                  <h4 class="entry-title">{item.role}</h4>
+                  <span class="entry-period">{item.period}</span>
+                </div>
+                <p class="entry-sub">
+                  {item.organization} — {item.location}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div>
+        <h3 class="subhead-quiet">selected honors &amp; stack</h3>
+        <div class="stack-list">
+          {
+            AWARDS.slice(0, 4).map((award) => (
+              <div class="entry-row">
+                <div class="entry-head">
+                  <h4 class="entry-title">{award.title}</h4>
+                  <span class="entry-period">{award.year}</span>
+                </div>
+                <p class="entry-sub">
+                  {award.scope} — {award.location}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+        <ul class="pill-list mt-md" aria-label="Core technical stack">
+          {SKILLS.flatMap((s) => s.items).slice(0, 10).map((skill) => <li class="pill">{skill}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('heroToggle');
+      const label = document.getElementById('heroChannelLabel');
+      const robot = document.querySelector('[data-channel="robot"]');
+      const portrait = document.querySelector('[data-channel="portrait"]');
+      if (!btn || !robot || !portrait) return;
+
+      let showPortrait = false;
+      btn.addEventListener('click', () => {
+        showPortrait = !showPortrait;
+        robot.hidden = showPortrait;
+        portrait.hidden = !showPortrait;
+        btn.setAttribute('aria-pressed', String(showPortrait));
+        if (label) {
+          label.textContent = showPortrait ? 'siddartha gupta' : 'micromouse';
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../styles/global.css';
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props extends HeadProps {
+  hideChrome?: boolean;
+}
+
+const { hideChrome = false, ...headProps } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead {...headProps} />
+    <slot name="head" />
+  </head>
+  <body>
+    {!hideChrome && <a href="#main-content" class="skip-link">Skip to main content</a>}
+    {!hideChrome && <Nav />}
+    <main id="main-content" class="site-main">
+      <slot />
+    </main>
+    {!hideChrome && <Footer />}
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const toggleBtn = document.getElementById('darkModeToggle');
+
+        const syncAria = () => {
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+          }
+        };
+
+        syncAria();
+
+        toggleBtn?.addEventListener('click', () => {
+          root.classList.toggle('dark');
+          try {
+            localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+          } catch {}
+          syncAria();
+        });
+
+        document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const email = btn.getAttribute('data-copy-email');
+            if (!email) return;
+            const tooltip = btn.querySelector('.copy-tooltip');
+            try {
+              await navigator.clipboard.writeText(email);
+              if (tooltip) {
+                tooltip.textContent = 'copied!';
+                tooltip.classList.add('show');
+                setTimeout(() => tooltip.classList.remove('show'), 1600);
+              }
+            } catch {
+              window.location.href = `mailto:${email}`;
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

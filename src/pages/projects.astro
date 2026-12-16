@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { PROJECTS } from '../lib/data';
+import { getProjectsGraph } from '../lib/schema';
+import { SITE, canonicalUrl } from '../lib/site';
+
+const schema = getProjectsGraph(PROJECTS);
+---
+
+<BaseLayout
+  title={`Projects | ${SITE.name}`}
+  description="Showcase of autonomous robots, ESP32/STM32 firmware, LoRa communication systems, PCB designs, and Linux CLI tools built by Siddartha Gupta."
+  image="/og/projects.png"
+  imageAlt="Projects by Siddartha Gupta — Robots, Firmware, and Embedded Systems"
+  canonical={canonicalUrl('/projects/')}
+  schema={schema}
+>
+  <section class="site-shell page-header">
+    <h1 class="page-title">projects.</h1>
+    <p class="page-lead">
+      Robots, embedded firmware, RF hardware, and low-level systems tools built across competitions,
+      internships, hackathons, and weekend tinkering.
+    </p>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-label="Project catalog">
+    <div class="filter-bar" role="group" aria-label="Filter projects by discipline">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+        all ({PROJECTS.length})
+      </button>
+      <button type="button" class="filter-btn" data-filter="robotics" aria-pressed="false">
+        robotics
+      </button>
+      <button type="button" class="filter-btn" data-filter="embedded" aria-pressed="false">
+        embedded &amp; firmware
+      </button>
+      <button type="button" class="filter-btn" data-filter="systems" aria-pressed="false">
+        systems &amp; cli
+      </button>
+    </div>
+
+    <div class="grid-3" id="projectsGrid">
+      {PROJECTS.map((project) => <ProjectCard project={project} variant="catalog" />)}
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('.filter-btn[data-filter]'));
+      const cards = Array.from(document.querySelectorAll('.project-card[data-category]'));
+      if (!buttons.length || !cards.length) return;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          cards.forEach((card) => {
+            card.hidden = !(filter === 'all' || card.getAttribute('data-category') === filter);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, canonicalUrl } from '../lib/site';
+---
+
+<BaseLayout
+  title={`404: Page Not Found | ${SITE.name}`}
+  description="The page you requested could not be found on Siddartha Gupta's portfolio."
+  canonical={canonicalUrl('/404/')}
+  noindex={true}
+>
+  <section class="site-shell page-header not-found-header">
+    <h1 class="page-title">404 — page not found.</h1>
+    <p class="page-lead">
+      That route does not exist or moved during the portfolio upgrade. Jump back to one of the main sections below:
+    </p>
+    <div class="hero-actions">
+      <a href="/" class="btn btn-primary">go home</a>
+      <a href="/projects/" class="text-link">projects →</a>
+      <a href="/blog/" class="text-link">blog →</a>
+      <a href="/about/" class="text-link">about →</a>
+    </div>
+  </section>
+</BaseLayout>

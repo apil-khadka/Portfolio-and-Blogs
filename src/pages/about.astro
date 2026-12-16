@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AWARDS, EDUCATION, EXPERIENCE, SKILLS } from '../lib/data';
+import { getMediaDimensions } from '../lib/media';
+import { getAboutGraph } from '../lib/schema';
+import { SITE, canonicalUrl } from '../lib/site';
+
+const photoAwards = AWARDS.filter((a) => a.image);
+const portraitDims = getMediaDimensions('/images/hero/siddartha-gupta.webp');
+const schema = getAboutGraph();
+---
+
+<BaseLayout
+  title={`About & CV | ${SITE.name}`}
+  description="Engineering background, experience at Yarsa Tech and Robotics Club WRC, Tribhuvan University education, honors, and technical skills of Siddartha Gupta."
+  image="/og/about.png"
+  imageAlt="About Siddartha Gupta — Experience, Education, and Honors"
+  canonical={canonicalUrl('/about/')}
+  type="profile"
+  schema={schema}
+>
+  <section class="site-shell page-header">
+    <div class="hero-grid about-grid">
+      <div>
+        <h1 class="page-title">about.</h1>
+        <p class="page-lead">
+          Electronics, Communication and Information Engineering graduate with hands-on experience in
+          low-level C/C++ firmware, embedded Linux, computer networks, custom PCB design, and autonomous
+          robotics. I enjoy digging into how systems work from metal to protocol and writing about what
+          breaks along the way.
+        </p>
+        <div class="hero-actions">
+          <a href={SITE.resumePath} download="Siddartha_Gupta_Resume.pdf" class="btn btn-primary">
+            download resume pdf
+          </a>
+          <a href="/projects/" class="text-link">projects →</a>
+          <a href={`mailto:${SITE.email}`} class="text-link">{SITE.email}</a>
+        </div>
+      </div>
+
+      <div class="about-photo">
+        <div class="hero-frame static-frame">
+          <div class="hero-viewport">
+            <img
+              src="/images/hero/siddartha-gupta.webp"
+              alt="Siddartha Gupta portrait"
+              width={portraitDims.width}
+              height={portraitDims.height}
+              decoding="async"
+            />
+          </div>
+          <span class="hero-caption-bar">
+            <span>{SITE.name}</span>
+            <span>@{SITE.handle}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="experience-heading">
+    <div class="section-head">
+      <h2 id="experience-heading" class="section-title">work experience.</h2>
+    </div>
+
+    <div class="stack-list">
+      {
+        EXPERIENCE.map((item) => (
+          <article class="entry-row">
+            <div class="entry-head">
+              <h3 class="entry-title">
+                {item.role} — {item.organization}
+              </h3>
+              <span class="entry-period">{item.period}</span>
+            </div>
+            <p class="entry-sub">{item.location}</p>
+            <ul class="entry-bullets">
+              {item.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+            {item.proofUrl && (
+              <div class="mt-sm">
+                <a href={item.proofUrl} class="text-link">
+                  {item.proofLabel ?? 'view document'} →
+                </a>
+              </div>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="skills-heading">
+    <div class="two-col-split">
+      <div>
+        <h2 class="section-title mb-md">education.</h2>
+        <div class="entry-row">
+          <div class="entry-head">
+            <h3 class="entry-title">{EDUCATION.institution}</h3>
+            <span class="entry-period">{EDUCATION.period}</span>
+          </div>
+          <p class="entry-sub">{EDUCATION.degree}</p>
+          <p class="entry-sub">{EDUCATION.location}</p>
+        </div>
+
+        <h2 class="section-title mt-lg mb-md">other writing.</h2>
+        <div class="entry-row">
+          <div class="entry-head">
+            <h3 class="entry-title">Electronics of Line Maze Solving Bot (Meshmerize)</h3>
+            <span class="entry-period">Medium</span>
+          </div>
+          <p class="entry-sub">
+            Hardware design notes covering sensor arrays, motor regulation, and PCB layout for maze solvers.
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h2 id="skills-heading" class="section-title mb-md">technical stack.</h2>
+        <div class="stack-list">
+          {
+            SKILLS.map((group) => (
+              <div class="entry-row">
+                <h3 class="entry-title mb-sm">{group.group}</h3>
+                <ul class="pill-list">
+                  {group.items.map((skill) => <li class="pill">{skill}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="site-shell"><hr class="rule" /></div>
+
+  <section class="site-shell section-block" aria-labelledby="awards-heading">
+    <div class="section-head">
+      <h2 id="awards-heading" class="section-title">honors &amp; awards.</h2>
+    </div>
+
+    <div class="grid-2 mb-lg">
+      {
+        photoAwards.map((award) => (
+          <figure class="award-photo-card">
+            <img
+              src={award.image}
+              alt={award.imageAlt ?? award.title}
+              width={award.imageWidth}
+              height={award.imageHeight}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              <strong>{award.title}</strong> ({award.year} — {award.location})
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="stack-list">
+      {
+        AWARDS.map((award) => (
+          <div class="entry-row">
+            <div class="entry-head">
+              <h3 class="entry-title">{award.title}</h3>
+              <span class="entry-period">{award.year}</span>
+            </div>
+            <p class="entry-sub">
+              {award.scope} — {award.location}
+            </p>
+            {award.pdfUrl && (
+              <div class="mt-sm">
+                <a href={award.pdfUrl} class="text-link">
+                  {award.pdfLabel ?? 'view certificate'} →
+                </a>
+              </div>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

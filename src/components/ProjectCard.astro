@@ -1,0 +1,94 @@
+---
+import type { ProjectItem } from '../lib/data';
+
+export interface Props {
+  project: ProjectItem;
+  variant?: 'featured' | 'catalog';
+}
+
+const { project, variant = 'catalog' } = Astro.props;
+const isFeatured = variant === 'featured';
+const target = project.isExternal ? '_blank' : undefined;
+const rel = project.isExternal ? 'noopener noreferrer' : undefined;
+const suffix = project.isExternal ? '↗' : '→';
+const blogLabel = isFeatured ? 'read build log →' : 'writeup →';
+---
+
+<article
+  class:list={['card', !isFeatured && 'project-card']}
+  data-category={!isFeatured ? project.category : undefined}
+>
+  <div class="card-media">
+    {
+      project.mediaType === 'video' ? (
+        <video
+          autoplay
+          loop
+          muted
+          playsinline
+          width={project.width}
+          height={project.height}
+          poster={project.image}
+          aria-label={project.alt}
+        >
+          <source src={project.videoMp4} type="video/mp4" />
+          <source src={project.videoWebm} type="video/webm" />
+        </video>
+      ) : (
+        <img
+          src={project.image}
+          alt={project.alt}
+          width={project.width}
+          height={project.height}
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
+  </div>
+
+  <div class="card-body">
+    <div class="card-meta">
+      <span>{project.categoryLabel}</span>
+    </div>
+
+    {
+      isFeatured ? (
+        <h3 class="card-title">
+          <a href={project.link} target={target} rel={rel}>
+            {project.title}
+          </a>
+        </h3>
+      ) : (
+        <h2 class="card-title">
+          <a href={project.link} target={target} rel={rel}>
+            {project.title}
+          </a>
+        </h2>
+      )
+    }
+
+    <p class="card-desc">{project.summary}</p>
+    {!isFeatured && project.highlight && <p class="card-highlight">{project.highlight}</p>}
+    {
+      !isFeatured && (
+        <ul class="pill-list" aria-label="Technologies">
+          {project.tags.map((tag) => <li class="pill">{tag}</li>)}
+        </ul>
+      )
+    }
+
+    <div class="card-foot">
+      <a href={project.link} target={target} rel={rel} class="text-link">
+        {project.linkLabel} {suffix}
+      </a>
+      {
+        project.blogSlug && (
+          <a href={`/blog/${project.blogSlug}/`} class="text-link">
+            {blogLabel}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
