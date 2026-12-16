@@ -6,7 +6,7 @@ Minimal monochrome portfolio and technical blog built with **Astro 7**, **Conten
 
 - **Framework**: Astro `7.5.2` static site (`output` directory format, `trailingSlash: 'always'`).
 - **Content Pipeline**: Markdown blog posts in `src/content/blog/` validated by Zod in `src/content.config.ts`, enhanced at build time by `rehypeEnhanceContent()` in `astro.config.mjs` (injects exact `width`/`height` attributes from `src/lib/image-dimensions.json`, `loading="lazy"`, `decoding="async"`, and wraps tables for mobile horizontal scrolling).
-- **UI & Responsiveness**: Pure CSS design tokens in `src/styles/global.css` and `src/styles/blog.css` with self-hosted `Space Grotesk Variable`, `IBM Plex Sans`, and `JetBrains Mono` (`@fontsource*`), light/dark mode persisted before first paint (`BaseHead.astro`), `44px` minimum interactive targets, and responsive layouts from `320px` mobile screens to desktop/wide grids.
+- **UI & Responsiveness**: Pure CSS design tokens in `src/styles/global.css` and `src/styles/blog.css` with self-hosted `Libre Franklin Variable` and `JetBrains Mono` (`@fontsource*`), light/dark mode persisted before first paint (`BaseHead.astro`), `44px` minimum interactive targets, and responsive layouts from `320px` mobile screens to desktop/wide grids.
 - **SEO & GEO**: Linked `@graph` JSON-LD (`src/lib/schema.ts`), build-time OG cards (`scripts/generate-og.mjs`), RSS 2.0 (`src/pages/rss.xml.ts`), Sitemap (`@astrojs/sitemap`), `robots.txt`, `llms.txt`, and `llms-full.txt`. Detailed documentation lives in [docs/SEO.md](docs/SEO.md).
 
 ## Project Structure

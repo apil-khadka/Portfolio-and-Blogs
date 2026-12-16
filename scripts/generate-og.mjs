@@ -9,8 +9,8 @@ const OG_DIR = path.join(ROOT, 'public', 'og');
 const FONTS_DIR = path.join(ROOT, 'scripts', 'fonts');
 
 const FONT_FILES = [
-  path.join(FONTS_DIR, 'SpaceGrotesk-Bold.ttf'),
-  path.join(FONTS_DIR, 'IBMPlexSans-Regular.ttf'),
+  path.join(FONTS_DIR, 'LibreFranklin-Regular.ttf'),
+  path.join(FONTS_DIR, 'LibreFranklin-Bold.ttf'),
   path.join(FONTS_DIR, 'JetBrainsMono-Regular.ttf'),
 ];
 
@@ -106,7 +106,7 @@ function renderCard({ outFile, section, title, subtitle, footerLeft, footerRight
   const titleSvg = titleLines
     .map(
       (line, idx) =>
-        `<text x="84" y="${titleStartY + idx * titleLineHeight}" fill="#f9f9f9" font-family="Space Grotesk" font-size="50" font-weight="700" letter-spacing="-1.2">${escapeXml(line)}</text>`
+        `<text x="84" y="${titleStartY + idx * titleLineHeight}" fill="#f9f9f9" font-family="Libre Franklin" font-size="50" font-weight="800" letter-spacing="-1">${escapeXml(line)}</text>`
     )
     .join('\n  ');
 
@@ -114,7 +114,7 @@ function renderCard({ outFile, section, title, subtitle, footerLeft, footerRight
   const subtitleSvg = subtitleLines
     .map(
       (line, idx) =>
-        `<text x="84" y="${subtitleStartY + idx * 34}" fill="#a8a8a8" font-family="IBM Plex Sans" font-size="24" font-weight="400">${escapeXml(line)}</text>`
+        `<text x="84" y="${subtitleStartY + idx * 34}" fill="#a8a8a8" font-family="Libre Franklin" font-size="24" font-weight="400">${escapeXml(line)}</text>`
     )
     .join('\n  ');
 
@@ -139,7 +139,7 @@ function renderCard({ outFile, section, title, subtitle, footerLeft, footerRight
     font: {
       fontFiles: FONT_FILES,
       loadSystemFonts: false,
-      defaultFontFamily: 'IBM Plex Sans',
+      defaultFontFamily: 'Libre Franklin',
     },
   });
   const png = resvg.render().asPng();
