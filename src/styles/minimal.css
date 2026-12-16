@@ -1,0 +1,470 @@
+:root {
+  --bg-color: #f9f9f9;
+  --primary-color: #393535;
+  --bg: #f9f9f9;
+  --surface: #ffffff;
+  --surface-subtle: rgba(57, 53, 53, 0.04);
+  --fg: #393535;
+  --fg-strong: #111110;
+  --muted: #65605b;
+  --border: rgba(57, 53, 53, 0.16);
+  --border-strong: rgba(57, 53, 53, 0.35);
+  --focus: #111110;
+  --font-display: 'Libre Franklin Variable', 'Libre Franklin', sans-serif;
+  --font-sans: 'Libre Franklin Variable', 'Libre Franklin', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.dark {
+  --bg-color: #000000;
+  --primary-color: #f9f9f9;
+  --bg: #000000;
+  --surface: #0b0b0b;
+  --surface-subtle: rgba(249, 249, 249, 0.05);
+  --fg: #e4e2dd;
+  --fg-strong: #f9f9f9;
+  --muted: #9a968f;
+  --border: rgba(249, 249, 249, 0.18);
+  --border-strong: rgba(249, 249, 249, 0.42);
+  --focus: #f9f9f9;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 320px;
+  font-family: var(--font-sans);
+  background-color: var(--bg-color);
+  color: var(--primary-color);
+}
+
+body.minimal-page {
+  display: flex;
+  min-height: 100vh;
+  height: 100vh;
+  justify-content: center;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--fg-strong);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.icon-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Minimal 400px Viewport Shell (origin/main look) ────────── */
+.container {
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5rem 0;
+  text-align: center;
+  height: 100%;
+}
+
+.line {
+  margin: 1rem 0 1.5rem 0;
+}
+
+.line hr {
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+  opacity: 0;
+  transform: translateY(50px);
+  animation: slideInRight 1s ease-out forwards;
+  animation-delay: 0.3s;
+}
+
+.nav svg,
+.socials svg {
+  color: var(--primary-color) !important;
+  transition: 0.5s ease-out;
+}
+
+.nav svg:hover,
+.socials svg:hover {
+  transform: scale(1.1);
+  cursor: pointer;
+}
+
+/* ── Home Hero & Staggered Intro ───────────────────────────── */
+.heroimage {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  border: #ffffff 1px solid;
+  cursor: pointer;
+}
+
+.hero {
+  width: 100%;
+  height: auto;
+  display: block;
+  opacity: 0;
+  transform: translateY(50px);
+  animation: slideInRight 1s ease-out forwards;
+  animation-delay: 0.3s;
+}
+
+.intro {
+  margin-top: 1.2rem;
+  text-align: left;
+}
+
+.intro .intro-line,
+.intro p {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 22px;
+  margin: 0.3rem 0;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: slideUp 0.7s ease forwards;
+  color: var(--primary-color);
+}
+
+.intro > :nth-child(1) {
+  animation-delay: 0.65s;
+}
+.intro > :nth-child(2) {
+  animation-delay: 0.75s;
+}
+.intro > :nth-child(3) {
+  animation-delay: 0.85s;
+}
+.intro > :nth-child(4) {
+  animation-delay: 0.95s;
+}
+.intro > :nth-child(5) {
+  animation-delay: 1.05s;
+}
+.intro > :nth-child(6) {
+  animation-delay: 1.15s;
+}
+
+.socials {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: left;
+  gap: 1rem;
+  font-size: 1.2rem;
+}
+
+.spart {
+  width: 25%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.tooltip .tooltip-text {
+  visibility: visible;
+  width: 50px;
+  color: var(--primary-color);
+  text-align: center;
+  padding: 4px 6px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.show {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* ── /project/ & /blog/ Index Lists (origin/main look) ─────── */
+.txthero {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(50px);
+  animation: slideInRight 1s ease-out forwards;
+  animation-delay: 0.3s;
+}
+
+.txthero h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 4rem;
+  color: var(--primary-color);
+}
+
+.outsidecontainer {
+  height: calc(100vh - 6rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.outsidecontainer::-webkit-scrollbar {
+  display: none;
+}
+
+.outsidecontainer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.outsidecontainer img,
+.outsidecontainer video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.outsidecontainer hr {
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+  margin-top: 0.8rem;
+  margin-bottom: 2rem;
+}
+
+.projectcontainer {
+  text-align: left;
+  opacity: 0;
+  transform: translateY(50px);
+  animation: slideInRight 1s ease-out forwards;
+}
+
+.containerimage {
+  overflow: hidden;
+  border: #ffffff 1px solid;
+  margin-top: 0.5rem;
+}
+
+.projectcontainer img,
+.projectcontainer video {
+  border: #ffffff 1px solid;
+}
+
+.containerimage img,
+.containerimage video {
+  border: 0;
+}
+
+.projectcontainer h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.55rem;
+  color: var(--primary-color);
+}
+
+.projectcontainer p {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 26px;
+  margin-top: 0.5rem;
+  color: var(--primary-color);
+}
+
+.projectcontainer h3 {
+  font-family: var(--font-sans);
+  font-weight: 200;
+  font-style: italic;
+  font-size: 0.8rem;
+  margin-top: 1rem;
+  color: var(--primary-color);
+}
+
+@keyframes slideInRight {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    max-width: 100%;
+    padding: 1.2rem 1.7rem;
+  }
+
+  .socials {
+    margin-top: 6rem;
+  }
+
+  .spart {
+    width: 40%;
+  }
+}
+
+/* ── Shared Utilities Used Inside Blog Articles ────────────── */
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--fg-strong);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--fg-strong);
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 2px;
+  transition: opacity 0.2s ease;
+}
+
+.text-link:hover {
+  opacity: 0.72;
+}
+
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.55rem;
+  list-style: none;
+}
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.pill:not(:last-child)::after {
+  content: ',';
+  margin-left: 0;
+  opacity: 0.55;
+}
+
+.entry-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg-strong);
+}
+
+.card-desc {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 0.45rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .hero,
+  .txthero,
+  .projectcontainer,
+  .intro .intro-line,
+  .intro p {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

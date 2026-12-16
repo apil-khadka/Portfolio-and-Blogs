@@ -1,0 +1,48 @@
+---
+import '@fontsource-variable/libre-franklin';
+import '@fontsource-variable/libre-franklin/wght-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../styles/minimal.css';
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+
+export interface Props extends HeadProps {
+  bodyClass?: string;
+}
+
+const { bodyClass = 'minimal-page', ...headProps } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead {...headProps} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const toggleBtn = document.getElementById('darkModeToggle');
+
+        const syncAria = () => {
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', root.classList.contains('dark') ? 'true' : 'false');
+          }
+        };
+
+        syncAria();
+
+        toggleBtn?.addEventListener('click', () => {
+          const nextDark = root.classList.toggle('dark');
+          try {
+            localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+          } catch {}
+          syncAria();
+        });
+      })();
+    </script>
+  </body>
+</html>

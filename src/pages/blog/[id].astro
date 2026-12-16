@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { countWords, estimateReadingMinutes, getSortedPosts } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getSortedPosts();
+
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      nextPost: index > 0 ? posts[index - 1] : undefined,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : undefined,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const wordCount = countWords(post.body);
+const readingTimeMinutes = estimateReadingMinutes(wordCount);
+---
+
+<BlogLayout
+  post={post}
+  headings={headings}
+  wordCount={wordCount}
+  readingTimeMinutes={readingTimeMinutes}
+  prevPost={prevPost}
+  nextPost={nextPost}
+>
+  <Content />
+</BlogLayout>

@@ -1,0 +1,26 @@
+---
+import MinimalNav from '../components/MinimalNav.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, canonicalUrl } from '../lib/site';
+---
+
+<BaseLayout
+  title={`404: Page Not Found | ${SITE.name}`}
+  description="The page you requested could not be found on Siddartha Gupta's portfolio."
+  canonical={canonicalUrl('/404/')}
+  bodyClass="minimal-page"
+  noindex={true}
+>
+  <main class="container">
+    <MinimalNav />
+
+    <div class="txthero">
+      <h1>404.</h1>
+    </div>
+
+    <div class="projectcontainer">
+      <p>That page does not exist. Return to home or browse projects and blogs above.</p>
+      <h3><a href="/">← back home</a></h3>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,234 @@
+{
+  "/images/awards/iit-meshmerize.webp": {
+    "width": 1200,
+    "height": 849
+  },
+  "/images/awards/pcb-prodigy.webp": {
+    "width": 1200,
+    "height": 928
+  },
+  "/images/blog/buzzmidi/cover.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/blog/buzzmidi/desai-mochi.webp": {
+    "width": 468,
+    "height": 250
+  },
+  "/images/blog/buzzmidi/hero-banner.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/blog/buzzmidi/midi-event-bytes.webp": {
+    "width": 1041,
+    "height": 666
+  },
+  "/images/blog/buzzmidi/midi-event-sequence.webp": {
+    "width": 1041,
+    "height": 666
+  },
+  "/images/blog/buzzmidi/overlapping-notes.webp": {
+    "width": 820,
+    "height": 517
+  },
+  "/images/blog/buzzmidi/sequential-notes.webp": {
+    "width": 714,
+    "height": 455
+  },
+  "/images/blog/buzzmidi/trimmed-bars.webp": {
+    "width": 552,
+    "height": 350
+  },
+  "/images/blog/buzzmidi/video-dandan-poster.webp": {
+    "width": 540,
+    "height": 540
+  },
+  "/images/blog/buzzmidi/video-nosup-poster.webp": {
+    "width": 360,
+    "height": 360
+  },
+  "/images/blog/buzzmidi/video-op-poster.webp": {
+    "width": 540,
+    "height": 540
+  },
+  "/images/blog/chap1/build-folder.webp": {
+    "width": 445,
+    "height": 383
+  },
+  "/images/blog/chap1/chat-input-box.webp": {
+    "width": 485,
+    "height": 325
+  },
+  "/images/blog/chap1/cover.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/blog/chap1/dom-tree.webp": {
+    "width": 526,
+    "height": 128
+  },
+  "/images/blog/chap1/hero-banner.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/blog/chap1/messenger-app.webp": {
+    "width": 1400,
+    "height": 840
+  },
+  "/images/blog/chap1/react-dom-reconciliation.webp": {
+    "width": 416,
+    "height": 117
+  },
+  "/images/blog/chap1/react-folder-structure.webp": {
+    "width": 420,
+    "height": 296
+  },
+  "/images/blog/chap1/virtual-dom.webp": {
+    "width": 558,
+    "height": 228
+  },
+  "/images/blog/chap1/webpack-bundling.webp": {
+    "width": 381,
+    "height": 55
+  },
+  "/images/blog/deskbot/cad-casing.webp": {
+    "width": 701,
+    "height": 581
+  },
+  "/images/blog/deskbot/cover.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/blog/deskbot/proto-1.webp": {
+    "width": 1400,
+    "height": 788
+  },
+  "/images/blog/deskbot/proto-2.webp": {
+    "width": 1400,
+    "height": 788
+  },
+  "/images/blog/deskbot/proto-3.webp": {
+    "width": 1400,
+    "height": 788
+  },
+  "/images/blog/deskbot/proto-4.webp": {
+    "width": 1400,
+    "height": 1050
+  },
+  "/images/blog/deskbot/prototype-poster.webp": {
+    "width": 478,
+    "height": 850
+  },
+  "/images/blog/deskbot/v1-board.webp": {
+    "width": 1106,
+    "height": 793
+  },
+  "/images/blog/deskbot/v1-concept.webp": {
+    "width": 817,
+    "height": 566
+  },
+  "/images/blog/loranet/architecture.webp": {
+    "width": 645,
+    "height": 421
+  },
+  "/images/blog/loranet/cover.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/blog/loranet/hardware-nodes.webp": {
+    "width": 1400,
+    "height": 1867
+  },
+  "/images/blog/loranet/hero-banner.webp": {
+    "width": 316,
+    "height": 359
+  },
+  "/images/blog/loranet/mobile-app.webp": {
+    "width": 989,
+    "height": 675
+  },
+  "/images/blog/loranet/payload-design.webp": {
+    "width": 728,
+    "height": 886
+  },
+  "/images/blog/loranet/simple-gpt-flow.webp": {
+    "width": 812,
+    "height": 573
+  },
+  "/images/blog/loranet/testing-demo.webp": {
+    "width": 989,
+    "height": 675
+  },
+  "/images/hero/micromouse-poster.webp": {
+    "width": 450,
+    "height": 450
+  },
+  "/images/hero/siddartha-gupta.webp": {
+    "width": 900,
+    "height": 900
+  },
+  "/images/projects/ascii-video.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/bittorrent.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/buzzmidi.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/display-driver.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/esp-csi.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/foldit.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/loranet.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/mars-poster.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/images/projects/micromouse-poster.webp": {
+    "width": 400,
+    "height": 150
+  },
+  "/videos/dandan.mp4": {
+    "width": 540,
+    "height": 540
+  },
+  "/videos/deskbot-prototype.mp4": {
+    "width": 478,
+    "height": 850
+  },
+  "/videos/hero-micromouse.mp4": {
+    "width": 450,
+    "height": 450
+  },
+  "/videos/nosup.mp4": {
+    "width": 360,
+    "height": 360
+  },
+  "/videos/op.mp4": {
+    "width": 540,
+    "height": 540
+  },
+  "/videos/project-mars.mp4": {
+    "width": 400,
+    "height": 150
+  },
+  "/videos/project-micromouse.mp4": {
+    "width": 400,
+    "height": 150
+  }
+}
