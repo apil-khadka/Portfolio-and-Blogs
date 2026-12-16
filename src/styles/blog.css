@@ -398,3 +398,30 @@ html.dark .article-prose pre.astro-code span {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+.article-credit {
+  margin-top: 2rem;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+.article-credit a {
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.article-credit:has(a:hover),
+.article-credit:has(a:focus-visible) {
+  opacity: 0.85;
+}
+
+.article-credit a:hover,
+.article-credit a:focus-visible {
+  color: var(--fg-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
