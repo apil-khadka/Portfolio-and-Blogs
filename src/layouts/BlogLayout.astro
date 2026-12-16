@@ -4,7 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import MinimalNav from '../components/MinimalNav.astro';
 import BaseLayout from './BaseLayout.astro';
 import '../styles/blog.css';
-import { formatDate, formatIsoDate, toBlogSchemaInput } from '../lib/blog';
+import { toBlogSchemaInput } from '../lib/blog';
 import { getMediaDimensions } from '../lib/media';
 import { getBlogPostGraph } from '../lib/schema';
 import { SITE, canonicalUrl } from '../lib/site';
@@ -12,13 +12,11 @@ import { SITE, canonicalUrl } from '../lib/site';
 export interface Props {
   post: CollectionEntry<'blog'>;
   headings: MarkdownHeading[];
-  wordCount: number;
-  readingTimeMinutes: number;
   prevPost?: CollectionEntry<'blog'>;
   nextPost?: CollectionEntry<'blog'>;
 }
 
-const { post, headings, wordCount, readingTimeMinutes, prevPost, nextPost } = Astro.props;
+const { post, headings, prevPost, nextPost } = Astro.props;
 const { data } = post;
 
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
@@ -46,41 +44,8 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
   </div>
 
   <article id="main-content" class="article-shell">
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">home</a>
-      <span aria-hidden="true">/</span>
-      <a href="/blog/">blog</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{post.id}</span>
-    </nav>
-
     <header class="article-header">
       <h1 class="article-title">{data.title}</h1>
-
-      <div class="article-meta">
-        <span>{data.category}</span>
-        <span>
-          published <time datetime={formatIsoDate(data.publishedAt)}>{formatDate(data.publishedAt)}</time>
-        </span>
-        <span>
-          updated <time datetime={formatIsoDate(data.updatedAt)}>{formatDate(data.updatedAt)}</time>
-        </span>
-        <span>{readingTimeMinutes} min read</span>
-        <span>{wordCount} words</span>
-      </div>
-
-      <div class="article-tags-row">
-        <ul class="pill-list" aria-label="Article tags">
-          {data.tags.map((tag) => <li class="pill">{tag}</li>)}
-        </ul>
-        {
-          data.githubRepo && (
-            <a href={data.githubRepo} target="_blank" rel="noopener noreferrer" class="text-link">
-              source repository ↗
-            </a>
-          )
-        }
-      </div>
     </header>
 
     <div class="article-grid">
@@ -99,13 +64,6 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
             </details>
           )
         }
-
-        <aside class="tldr-box" aria-label="Key takeaways">
-          <p class="tldr-title">tldr</p>
-          <ul>
-            {data.tldr.map((item) => <li>{item}</li>)}
-          </ul>
-        </aside>
 
         <div class="article-prose">
           <slot />

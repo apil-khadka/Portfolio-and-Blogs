@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BlogLayout from '../../layouts/BlogLayout.astro';
-import { countWords, estimateReadingMinutes, getSortedPosts } from '../../lib/blog';
+import { getSortedPosts } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const posts = await getSortedPosts();
@@ -18,18 +18,8 @@ export async function getStaticPaths() {
 
 const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
-
-const wordCount = countWords(post.body);
-const readingTimeMinutes = estimateReadingMinutes(wordCount);
 ---
 
-<BlogLayout
-  post={post}
-  headings={headings}
-  wordCount={wordCount}
-  readingTimeMinutes={readingTimeMinutes}
-  prevPost={prevPost}
-  nextPost={nextPost}
->
+<BlogLayout post={post} headings={headings} prevPost={prevPost} nextPost={nextPost}>
   <Content />
 </BlogLayout>

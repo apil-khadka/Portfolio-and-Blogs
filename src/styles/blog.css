@@ -21,23 +21,6 @@
   padding-bottom: 4rem;
 }
 
-.breadcrumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--muted);
-  margin-bottom: 1.25rem;
-}
-
-.breadcrumbs a:hover {
-  color: var(--fg-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .article-header {
   max-width: 74ch;
   padding-bottom: 1.5rem;
@@ -51,26 +34,6 @@
   line-height: 1.12;
   letter-spacing: -0.032em;
   color: var(--fg-strong);
-}
-
-.article-meta {
-  margin-top: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.article-tags-row {
-  margin-top: 0.9rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
 }
 
 /* Two-column reading grid on wide desktop, single column on mobile/tablet */
@@ -154,30 +117,6 @@
     color: var(--muted);
     margin-bottom: 0.6rem;
   }
-}
-
-/* TL;DR Summary */
-.tldr-box {
-  border-left: 2px solid var(--fg-strong);
-  padding: 0.25rem 0 0.25rem 1.15rem;
-  margin-bottom: 1.85rem;
-}
-
-.tldr-title {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--fg-strong);
-  margin-bottom: 0.5rem;
-}
-
-.tldr-box ul {
-  padding-left: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  font-size: 0.94rem;
-  color: var(--fg);
 }
 
 /* Prose typography */

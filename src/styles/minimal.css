@@ -409,26 +409,6 @@ a {
   opacity: 0.72;
 }
 
-.pill-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.55rem;
-  list-style: none;
-}
-
-.pill {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  line-height: 1.4;
-  color: var(--muted);
-}
-
-.pill:not(:last-child)::after {
-  content: ',';
-  margin-left: 0;
-  opacity: 0.55;
-}
-
 .entry-title {
   font-family: var(--font-display);
   font-size: 1.05rem;
