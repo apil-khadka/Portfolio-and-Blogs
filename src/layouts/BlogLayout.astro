@@ -20,6 +20,7 @@ const { post, headings, prevPost, nextPost } = Astro.props;
 const { data } = post;
 
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocHeadings.length > 0;
 const canonical = canonicalUrl(`/blog/${post.id}/`);
 const portraitDims = getMediaDimensions('/images/hero/siddartha-gupta.webp');
 const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
@@ -39,16 +40,17 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
   schema={schema}
 >
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <div class="article-nav-wrap">
-    <MinimalNav />
-  </div>
+  <div class={hasToc ? 'article-frame' : 'article-frame article-frame--single'}>
+    <div class="article-nav-wrap">
+      <MinimalNav />
+    </div>
 
-  <article id="main-content" class="article-shell">
-    <header class="article-header">
-      <h1 class="article-title">{data.title}</h1>
-    </header>
+    <article id="main-content" class="article-shell">
+      <header class="article-header">
+        <h1 class="article-title">{data.title}</h1>
+      </header>
 
-    <div class="article-grid">
+      <div class={hasToc ? 'article-grid' : 'article-grid article-grid--single'}>
       <div>
         {
           tocHeadings.length > 0 && (
@@ -147,7 +149,8 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
         )
       }
     </div>
-  </article>
+    </article>
+  </div>
 
   <script is:inline>
     (() => {

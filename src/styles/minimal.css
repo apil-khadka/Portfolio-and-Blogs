@@ -56,6 +56,7 @@ body.minimal-page {
   display: flex;
   min-height: 100vh;
   height: 100vh;
+  height: 100dvh;
   justify-content: center;
 }
 
@@ -120,6 +121,12 @@ a {
   padding: 2.5rem 0;
   text-align: center;
   height: 100%;
+}
+
+.container:has(.outsidecontainer) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .line {
@@ -276,7 +283,8 @@ a {
 }
 
 .outsidecontainer {
-  height: calc(100vh - 6rem);
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -319,6 +327,11 @@ a {
 .projectcontainer img,
 .projectcontainer video {
   border: #ffffff 1px solid;
+}
+
+.projectcontainer a > img,
+.projectcontainer > img {
+  margin-top: 0.5rem;
 }
 
 .containerimage img,

@@ -282,7 +282,7 @@ export function getBlogPostGraph(post: BlogSchemaInput, faqs: FaqEntry[]): Schem
     timeRequired: `PT${post.readingTimeMinutes}M`,
     speakable: {
       '@type': 'SpeakableSpecification',
-      cssSelector: ['.article-title', '.tldr-box'],
+      cssSelector: ['.article-title', '.article-prose > p:first-of-type'],
     },
     author: { '@id': PERSON_ID },
     publisher: { '@id': PERSON_ID },
