@@ -1,7 +1,28 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { BlogSchemaInput } from './schema';
+import type { BlogSchemaInput, BlogVideoInput } from './schema';
 
 const WORDS_PER_MINUTE = 210;
+
+function extractVideos(body: string | undefined, fallbackTitle: string): BlogVideoInput[] {
+  if (!body) return [];
+  const videos: BlogVideoInput[] = [];
+  const matches = body.matchAll(/<video\b([^>]*)>([\s\S]*?)<\/video>/gi);
+
+  for (const [, attrs, inner] of matches) {
+    const poster = attrs.match(/\bposter=["']([^"']+)["']/i)?.[1];
+    const mp4 = inner.match(/<source\b[^>]*\bsrc=["']([^"']+\.mp4)["'][^>]*>/i)?.[1];
+    if (!poster || !mp4) continue;
+    const label = attrs.match(/\baria-label=["']([^"']+)["']/i)?.[1]?.trim() || fallbackTitle;
+    videos.push({
+      name: label,
+      description: label,
+      thumbnailUrl: poster,
+      contentUrl: mp4,
+    });
+  }
+
+  return videos;
+}
 
 /** Load all blog collection entries sorted newest-first by publication date. */
 export async function getSortedPosts(): Promise<CollectionEntry<'blog'>[]> {
@@ -37,6 +58,7 @@ export function formatIsoDate(date: Date): string {
 /** Convert a blog collection entry into structured metadata for JSON-LD schemas. */
 export function toBlogSchemaInput(post: CollectionEntry<'blog'>): BlogSchemaInput {
   const words = countWords(post.body);
+  const videos = extractVideos(post.body, post.data.title);
   return {
     id: post.id,
     title: post.data.title,
@@ -46,7 +68,11 @@ export function toBlogSchemaInput(post: CollectionEntry<'blog'>): BlogSchemaInpu
     updatedAt: post.data.updatedAt,
     category: post.data.category,
     tags: post.data.tags,
+    coverImage: post.data.coverImage,
+    coverAlt: post.data.coverAlt,
     ogImage: post.data.ogImage,
+    ...(post.data.githubRepo ? { githubRepo: post.data.githubRepo } : {}),
+    ...(videos.length > 0 ? { videos } : {}),
     wordCount: words,
     readingTimeMinutes: estimateReadingMinutes(words),
   };

@@ -8,7 +8,8 @@ const INDEXABLE_ROUTES = [
   {
     file: 'index.html',
     url: `${SITE_URL}/`,
-    requiredSchemas: ['Person', 'WebSite', 'WebPage'],
+    requiredSchemas: ['Person', 'WebSite', 'ProfilePage'],
+    isProfile: true,
   },
   {
     file: 'project/index.html',
@@ -23,25 +24,25 @@ const INDEXABLE_ROUTES = [
   {
     file: 'blog/deskbot/index.html',
     url: `${SITE_URL}/blog/deskbot/`,
-    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList', 'FAQPage'],
+    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList', 'VideoObject'],
     isArticle: true,
   },
   {
     file: 'blog/buzzmidi/index.html',
     url: `${SITE_URL}/blog/buzzmidi/`,
-    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList', 'FAQPage'],
+    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList', 'VideoObject'],
     isArticle: true,
   },
   {
     file: 'blog/loranet/index.html',
     url: `${SITE_URL}/blog/loranet/`,
-    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList', 'FAQPage'],
+    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList'],
     isArticle: true,
   },
   {
     file: 'blog/chap1/index.html',
     url: `${SITE_URL}/blog/chap1/`,
-    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList', 'FAQPage'],
+    requiredSchemas: ['Person', 'WebSite', 'WebPage', 'BlogPosting', 'BreadcrumbList'],
     isArticle: true,
   },
 ];
@@ -190,6 +191,20 @@ if (!rootSitemapXml.includes(`<loc>${SITE_URL}/sitemap-0.xml</loc>`)) {
 } else {
   console.log('OK: sitemap.xml points to sitemap-0.xml.');
 }
+const sitemapEntries = [...sitemapXml.matchAll(/<url><loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)];
+if (sitemapEntries.length !== sitemapUrls.length) {
+  fail(`sitemap-0.xml missing <lastmod> on some URLs (${sitemapEntries.length}/${sitemapUrls.length})`);
+} else {
+  for (const [, loc, lastmod] of sitemapEntries) {
+    if (Number.isNaN(Date.parse(lastmod))) {
+      fail(`sitemap-0.xml invalid <lastmod> for ${loc}: ${lastmod}`);
+    }
+    if (loc === `${SITE_URL}/blog/chap1/` && !lastmod.startsWith('2026-12-16')) {
+      fail(`sitemap-0.xml expected chap1 lastmod 2026-12-16, got ${lastmod}`);
+    }
+  }
+  console.log('OK: sitemap-0.xml has valid <lastmod> values anchored to content updatedAt.');
+}
 
 console.log('\n=== Auditing Non-Indexable Utility Pages ===');
 for (const rel of ['404.html']) {
@@ -228,12 +243,20 @@ for (const route of INDEXABLE_ROUTES) {
   if (!desc) {
     fail(`${route.file}: missing meta description`);
   } else {
-    if (desc.length < 105 || desc.length > 170) {
+    if (desc.length < 105 || desc.length > 160) {
       fail(`${route.file}: description length out of bounds (${desc.length} chars): ${desc}`);
     }
     if (seenDescriptions.has(desc)) fail(`${route.file}: duplicate description`);
     seenDescriptions.add(desc);
     console.log(`  desc (${desc.length}c): OK`);
+  }
+
+  const keywords = getMetaContent(html, 'name', 'keywords');
+  if (keywords) {
+    const kwList = keywords.split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
+    if (new Set(kwList).size !== kwList.length) {
+      fail(`${route.file}: duplicate case-insensitive meta keywords found: ${keywords}`);
+    }
   }
 
   const canonTag = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i)?.[0];
@@ -247,6 +270,9 @@ for (const route of INDEXABLE_ROUTES) {
   }
   if (!/<link[^>]+rel=["']author["'][^>]*>/i.test(html)) {
     fail(`${route.file}: missing <link rel="author">`);
+  }
+  if (!/<link[^>]+rel=["']me["'][^>]*>/i.test(html)) {
+    fail(`${route.file}: missing <link rel="me">`);
   }
 
   const ogUrl = getMetaContent(html, 'property', 'og:url');
@@ -314,6 +340,9 @@ for (const route of INDEXABLE_ROUTES) {
     if (!foundTypes.has(expectedType)) {
       fail(`${route.file}: missing Schema.org @type "${expectedType}" in JSON-LD`);
     }
+  }
+  if (foundTypes.has('FAQPage')) {
+    fail(`${route.file}: unexpected hidden FAQPage JSON-LD without visible FAQ section`);
   }
   console.log(`  JSON-LD @graph types (${foundTypes.size}): ${[...foundTypes].join(', ')}`);
 

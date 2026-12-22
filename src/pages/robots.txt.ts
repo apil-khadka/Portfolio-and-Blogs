@@ -3,10 +3,13 @@ import { SITE } from '../lib/site';
 const ALLOWED_AGENTS = [
   '*',
   'Googlebot',
+  'Google-Extended',
   'Bingbot',
+  'DuckDuckBot',
   'GPTBot',
   'OAI-SearchBot',
   'ClaudeBot',
+  'Claude-SearchBot',
   'PerplexityBot',
   'Applebot-Extended',
 ];

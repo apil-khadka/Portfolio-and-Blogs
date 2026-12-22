@@ -1,7 +1,7 @@
 ---
 title: "Entire Journey of Your Message in a Nutshell — Chapter 1: Frontend"
 seoTitle: "Journey of a Message (Ch. 1): Frontend Apps"
-description: "Chapter 1 of tracing how a chat message travels from keystroke to radio waves—exploring frontend frameworks, React, Babel, Webpack, index.html, and the Virtual DOM."
+description: "Tracing how a chat message travels from keystroke to radio waves: frontend frameworks, React, Babel, Webpack, index.html, and the Virtual DOM."
 publishedAt: "2025-11-19"
 updatedAt: "2026-12-16"
 category: "Computer Networks & Web"

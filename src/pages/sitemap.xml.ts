@@ -4,6 +4,7 @@ import { SITE } from '../lib/site';
 export function GET(): Response {
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- Made by Nyxigale (https://nyxigale.com/) -->',
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     '  <sitemap>',
     `    <loc>${SITE.url}/sitemap-0.xml</loc>`,

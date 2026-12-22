@@ -32,6 +32,13 @@ const {
 } = Astro.props;
 
 const ogImageUrl = canonicalUrl(image);
+const seenKeywords = new Set<string>();
+const uniqueKeywords = [...SITE.keywords, ...tags].filter((kw) => {
+  const key = kw.trim().toLowerCase();
+  if (!key || seenKeywords.has(key)) return false;
+  seenKeywords.add(key);
+  return true;
+});
 const robotsContent = noindex
   ? 'noindex, follow'
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -43,7 +50,7 @@ const robotsContent = noindex
 <meta name="description" content={description} />
 <meta name="author" content={SITE.name} />
 <meta name="designer" content="Made by Nyxigale (https://nyxigale.com/)" />
-<meta name="keywords" content={[...SITE.keywords, ...tags].join(', ')} />
+<meta name="keywords" content={uniqueKeywords.join(', ')} />
 <meta name="robots" content={robotsContent} />
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)" />
@@ -52,6 +59,8 @@ const robotsContent = noindex
 <!-- Canonical, Author & Discovery Links -->
 <link rel="canonical" href={canonical} />
 <link rel="author" href={canonicalUrl('/')} />
+<link rel="me" href={SITE.socials.github} />
+<link rel="me" href={SITE.socials.linkedin} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href={canonicalUrl('/rss.xml')} />
 <link rel="alternate" type="text/plain" title="LLMs Index" href={canonicalUrl('/llms.txt')} />

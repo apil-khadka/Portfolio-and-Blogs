@@ -13,7 +13,7 @@ const upcomingDims = getMediaDimensions(UPCOMING_POST.image);
 ---
 
 <BaseLayout
-  title={`Blogs | ${SITE.name}`}
+  title={`Embedded Systems & Hardware Blog | ${SITE.name}`}
   description="Technical articles and engineering build logs by Siddartha Gupta covering custom PCBs, binary MIDI parsers, off-grid LoRa RF links, and computer networks."
   image="/og/blog.png"
   imageAlt="Blogs by Siddartha Gupta"
@@ -42,7 +42,8 @@ const upcomingDims = getMediaDimensions(UPCOMING_POST.image);
                     alt={post.data.coverAlt}
                     width={coverDims.width}
                     height={coverDims.height}
-                    loading="lazy"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : undefined}
                     decoding="async"
                   />
                 </a>

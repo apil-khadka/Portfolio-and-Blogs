@@ -19,6 +19,7 @@ export async function GET(): Promise<Response> {
     `- Education: ${EDUCATION.degree}, ${EDUCATION.institution} (${EDUCATION.period})`,
     `- Full AI Context: ${canonicalUrl('/llms-full.txt')}`,
     `- RSS Feed: ${canonicalUrl('/rss.xml')}`,
+    `- Sitemap: ${canonicalUrl('/sitemap-index.xml')}`,
     '',
     '## Key Pages',
     `- [Home](${canonicalUrl('/')}): Portfolio summary and links to engineering work, resume, and social profiles.`,

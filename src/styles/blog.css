@@ -311,35 +311,6 @@ html.dark .article-prose pre.astro-code span {
   text-align: left;
 }
 
-/* FAQ Section */
-.faq-section {
-  margin-top: 3rem;
-  padding-top: 0;
-}
-
-.faq-list {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.faq-item {
-  padding: 0.55rem 0;
-}
-
-.faq-item summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--fg-strong);
-}
-
-.faq-item p {
-  margin-top: 0.6rem;
-  color: var(--muted);
-  font-size: 0.94rem;
-}
-
 /* Author Bio */
 .author-card {
   margin-top: 2.75rem;
@@ -394,31 +365,4 @@ html.dark .article-prose pre.astro-code span {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--muted);
-}
-
-.article-credit {
-  margin-top: 2rem;
-  text-align: right;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-  opacity: 0.45;
-  transition: opacity 0.2s ease;
-}
-
-.article-credit a {
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.article-credit:has(a:hover),
-.article-credit:has(a:focus-visible) {
-  opacity: 0.85;
-}
-
-.article-credit a:hover,
-.article-credit a:focus-visible {
-  color: var(--fg-strong);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }

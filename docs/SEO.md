@@ -9,12 +9,12 @@ This document explains how search engine optimization (SEO), Open Graph social p
 Astro is configured with `site: 'https://awakesid.netlify.app'`, `trailingSlash: 'always'`, and `build.format: 'directory'` in [astro.config.mjs](../astro.config.mjs).
 
 - `canonicalUrl(path)` in [src/lib/site.ts](../src/lib/site.ts) appends a trailing slash to every page route while preserving file extensions on static assets (`.webp`, `.png`, `.mp4`, `.pdf`, `.xml`, `.txt`).
-- Both [netlify.toml](../netlify.toml) and [docker/nginx.conf](../docker/nginx.conf) return `301` permanent redirects from `/projects` and `/projects/` to `/project/`.
+- Both [netlify.toml](../netlify.toml) and [docker/nginx.conf](../docker/nginx.conf) return `301` permanent redirects from `/projects` and `/projects/` to `/project/` and from legacy `/blog/*.html` paths to `/blog/<slug>/`.
 - `/404/` is marked `noindex, follow` and excluded from `sitemap-0.xml`.
 
 | Canonical Route | `og:type` | In `sitemap-0.xml` | Purpose |
 | :--- | :--- | :--- | :--- |
-| `/` | `website` | Yes (`1.0`) | Minimal monochrome portfolio home, animated intro, social/resume links |
+| `/` | `profile` | Yes (`1.0`) | Minimal monochrome portfolio home, animated intro, social/resume links |
 | `/project/` | `website` | Yes (`0.9`) | Scrollable minimal catalog of 9 robotics, firmware, and systems projects |
 | `/blog/` | `website` | Yes (`0.9`) | Engineering writeups index & upcoming project note |
 | `/blog/<slug>/` | `article` | Yes (`0.8`) | Individual technical build logs & deep-dive posts |
@@ -25,8 +25,10 @@ Astro is configured with `site: 'https://awakesid.netlify.app'`, `trailingSlash:
 
 All `<head>` tags are rendered by [src/components/BaseHead.astro](../src/components/BaseHead.astro):
 
-- **Core Discovery**: `<link rel="canonical">`, `<link rel="author" href="https://awakesid.netlify.app/">`, `<link rel="sitemap" href="/sitemap-index.xml">`, `<link rel="alternate" type="application/rss+xml">`, `<link rel="alternate" type="text/plain" title="LLMs Index" href="https://awakesid.netlify.app/llms.txt">`, `<link rel="manifest" href="/manifest.webmanifest">`.
+- **Core Discovery**: `<link rel="canonical">`, `<link rel="author" href="https://awakesid.netlify.app/">`, `<link rel="me">` identity links (GitHub, LinkedIn), `<link rel="sitemap" href="/sitemap-index.xml">`, `<link rel="alternate" type="application/rss+xml">`, `<link rel="alternate" type="text/plain" title="LLMs Index" href="https://awakesid.netlify.app/llms.txt">`, `<link rel="manifest" href="/manifest.webmanifest">`.
+- **Keywords & LCP**: `meta[name="keywords"]` is case-insensitively deduplicated. The lead cover image on `/blog/` and the first image inside each article render with `loading="eager" fetchpriority="high"` while below-the-fold images stay lazy.
 - **Open Graph**: `og:site_name`, `og:locale`, `og:type`, `og:url`, `og:title`, `og:description`, `og:image`, `og:image:secure_url`, `og:image:type="image/png"`, `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`.
+  - Homepage emits `profile:first_name`, `profile:last_name`, and `profile:username`.
   - Article pages also emit `article:published_time`, `article:modified_time`, `og:updated_time`, `article:author`, and `article:tag`.
 - **Twitter Cards**: `summary_large_image` using standard `name="twitter:*"` attributes.
 
@@ -45,18 +47,18 @@ All `<head>` tags are rendered by [src/components/BaseHead.astro](../src/compone
 
 | Route | `@graph` Types Included | Key Linked Properties |
 | :--- | :--- | :--- |
-| `/` (`getHomeGraph`) | `Person`, `WebSite`, `WebPage` | Portrait `ImageObject`, `alumniOf`, `worksFor`, `knowsAbout`, `award`, `sameAs` |
+| `/` (`getHomeGraph`) | `Person`, `WebSite`, `ProfilePage` | Portrait `ImageObject`, `givenName`/`familyName`, `nationality`, `alumniOf`, `worksFor`, `knowsAbout`, `award`, `sameAs` |
 | `/project/` (`getProjectsGraph`) | `Person`, `WebSite`, `CollectionPage`, `ItemList`, `SoftwareSourceCode`, `BreadcrumbList` | Code repo URLs, `isRelatedTo` article links, tags, banner images |
-| `/blog/` (`getBlogIndexGraph`) | `Person`, `WebSite`, `CollectionPage`, `ItemList`, `BreadcrumbList` | Ordered post URLs & headlines |
-| `/blog/<slug>/` (`getBlogPostGraph`) | `Person`, `WebSite`, `WebPage`, `BlogPosting`, `BreadcrumbList`, `FAQPage` | `datePublished`, `dateModified`, `wordCount`, `timeRequired` (`PTnM`), `SpeakableSpecification`, Q&A pairs |
+| `/blog/` (`getBlogIndexGraph`) | `Person`, `WebSite`, `CollectionPage`, `ItemList`, `BlogPosting`, `BreadcrumbList` | Article summaries, dates, cover/OG images, author references |
+| `/blog/<slug>/` (`getBlogPostGraph`) | `Person`, `WebSite`, `WebPage`, `BlogPosting`, `BreadcrumbList`, `VideoObject` (when embedded) | `datePublished`, `dateModified`, `isAccessibleForFree`, `about`, `mentions` repo, `wordCount`, `timeRequired` (`PTnM`), `SpeakableSpecification`, linked video metadata (hidden `FAQPage` JSON-LD removed to match visible UI) |
 
 ---
 
 ## 4. Machine-Readable & GEO Endpoints
 
-- **`/sitemap.xml`, `/sitemap-index.xml` & `/sitemap-0.xml`**: Root `/sitemap.xml` ([src/pages/sitemap.xml.ts](../src/pages/sitemap.xml.ts)) and Astro's `/sitemap-index.xml` both reference `/sitemap-0.xml` (covering all 7 canonical HTML routes plus `/llms.txt` via `customPages`).
-- **`/robots.txt`** ([src/pages/robots.txt.ts](../src/pages/robots.txt.ts)): Explicitly permits `Googlebot`, `Bingbot`, `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Applebot-Extended`, and `*`, pointing to `/sitemap-index.xml`.
-- **`/rss.xml`** ([src/pages/rss.xml.ts](../src/pages/rss.xml.ts)): Valid RSS 2.0 feed with `<atom:link rel="self">` and categories.
+- **`/sitemap.xml`, `/sitemap-index.xml` & `/sitemap-0.xml`**: Root `/sitemap.xml` ([src/pages/sitemap.xml.ts](../src/pages/sitemap.xml.ts)) and Astro's `/sitemap-index.xml` both reference `/sitemap-0.xml` (covering all 7 canonical HTML routes plus `/llms.txt` via `customPages`), with `<lastmod>` anchored to real content `updatedAt` dates from `src/content/blog/*.md`.
+- **`/robots.txt`** ([src/pages/robots.txt.ts](../src/pages/robots.txt.ts)): Explicitly permits `Googlebot`, `Google-Extended`, `Bingbot`, `DuckDuckBot`, `GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `Claude-SearchBot`, `PerplexityBot`, `Applebot-Extended`, and `*`, pointing to `/sitemap-index.xml`.
+- **`/rss.xml`** ([src/pages/rss.xml.ts](../src/pages/rss.xml.ts)): Valid RSS 2.0 feed with `<lastBuildDate>`, `<atom:link rel="self">`, `<media:content>` thumbnails, and categories.
 - **`/llms.txt`** ([src/pages/llms.txt.ts](../src/pages/llms.txt.ts)): Concise AI-readable directory of Siddartha Gupta, projects, experience, honors, and article summaries (included in `sitemap-0.xml` and linked via `<link rel="alternate" type="text/plain">` in `<head>`).
 - **`/llms-full.txt`** ([src/pages/llms-full.txt.ts](../src/pages/llms-full.txt.ts)): Full-corpus Markdown export of bio, project catalog, article TL;DRs, full prose, and FAQs.
 

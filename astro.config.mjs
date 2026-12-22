@@ -1,5 +1,8 @@
 // @ts-check
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import matter from 'gray-matter';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
@@ -8,12 +11,34 @@ const mediaDimensions = JSON.parse(
   fs.readFileSync(new URL('./src/lib/image-dimensions.json', import.meta.url), 'utf8')
 );
 
+const blogDir = fileURLToPath(new URL('./src/content/blog', import.meta.url));
+/** @type {Record<string, string>} */
+const postLastMod = {};
+let latestPostMs = 0;
+
+for (const file of fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'))) {
+  const slug = file.replace(/\.md$/, '');
+  const { data } = matter(fs.readFileSync(path.join(blogDir, file), 'utf8'));
+  const dateVal = data.updatedAt ?? data.publishedAt;
+  if (!dateVal) continue;
+  const parsed = new Date(dateVal);
+  if (Number.isNaN(parsed.getTime())) continue;
+  const iso = parsed.toISOString();
+  postLastMod[slug] = iso;
+  if (parsed.getTime() > latestPostMs) {
+    latestPostMs = parsed.getTime();
+  }
+}
+
+const latestPostDate = latestPostMs > 0 ? new Date(latestPostMs).toISOString() : undefined;
+
 /**
  * Rehype plugin that attaches true width/height attributes to local images
  * (both Markdown images and raw HTML <img> inside <figure>) and wraps tables.
  */
 function rehypeEnhanceContent() {
   return (tree) => {
+    let seenFirstImage = false;
     /** @param {any} node */
     const walk = (node) => {
       if (!node || !Array.isArray(node.children)) return;
@@ -31,8 +56,13 @@ function rehypeEnhanceContent() {
             if (dims && !/\bwidth=/i.test(nextAttrs)) {
               nextAttrs += ` width="${dims.width}" height="${dims.height}"`;
             }
+            const isFirst = !seenFirstImage;
+            seenFirstImage = true;
             if (!/\bloading=/i.test(nextAttrs)) {
-              nextAttrs += ' loading="lazy"';
+              nextAttrs += isFirst ? ' loading="eager"' : ' loading="lazy"';
+            }
+            if (isFirst && !/\bfetchpriority=/i.test(nextAttrs)) {
+              nextAttrs += ' fetchpriority="high"';
             }
             if (!/\bdecoding=/i.test(nextAttrs)) {
               nextAttrs += ' decoding="async"';
@@ -50,7 +80,12 @@ function rehypeEnhanceContent() {
             child.properties.width = mediaDimensions[src].width;
             child.properties.height = mediaDimensions[src].height;
           }
-          child.properties.loading = child.properties.loading ?? 'lazy';
+          const isFirst = !seenFirstImage;
+          seenFirstImage = true;
+          child.properties.loading = child.properties.loading ?? (isFirst ? 'eager' : 'lazy');
+          if (isFirst && !child.properties.fetchpriority) {
+            child.properties.fetchpriority = 'high';
+          }
           child.properties.decoding = child.properties.decoding ?? 'async';
         } else if (child.tagName === 'table') {
           node.children[i] = {
@@ -82,18 +117,20 @@ export default defineConfig({
       customPages: ['https://awakesid.netlify.app/llms.txt'],
       serialize(item) {
         if (item.url === 'https://awakesid.netlify.app/') {
-          return { ...item, changefreq: 'weekly', priority: 1.0, lastmod: new Date().toISOString() };
+          return { ...item, changefreq: 'weekly', priority: 1.0, ...(latestPostDate ? { lastmod: latestPostDate } : {}) };
         }
         if (item.url.endsWith('/project/') || item.url.endsWith('/blog/')) {
-          return { ...item, changefreq: 'weekly', priority: 0.9, lastmod: new Date().toISOString() };
+          return { ...item, changefreq: 'weekly', priority: 0.9, ...(latestPostDate ? { lastmod: latestPostDate } : {}) };
         }
-        if (item.url.includes('/blog/')) {
-          return { ...item, changefreq: 'monthly', priority: 0.8, lastmod: new Date().toISOString() };
+        const postMatch = item.url.match(/\/blog\/([^/]+)\/$/);
+        if (postMatch) {
+          const lastmod = postLastMod[postMatch[1]] ?? latestPostDate;
+          return { ...item, changefreq: 'monthly', priority: 0.8, ...(lastmod ? { lastmod } : {}) };
         }
         if (item.url.endsWith('/llms.txt')) {
-          return { ...item, changefreq: 'monthly', priority: 0.5, lastmod: new Date().toISOString() };
+          return { ...item, changefreq: 'monthly', priority: 0.5, ...(latestPostDate ? { lastmod: latestPostDate } : {}) };
         }
-        return { ...item, changefreq: 'monthly', priority: 0.7, lastmod: new Date().toISOString() };
+        return { ...item, changefreq: 'monthly', priority: 0.7, ...(latestPostDate ? { lastmod: latestPostDate } : {}) };
       },
     }),
   ],

@@ -7,9 +7,11 @@ export interface BreadcrumbEntry {
   url: string;
 }
 
-export interface FaqEntry {
-  question: string;
-  answer: string;
+export interface BlogVideoInput {
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  contentUrl: string;
 }
 
 export interface BlogSchemaInput {
@@ -21,7 +23,11 @@ export interface BlogSchemaInput {
   updatedAt: Date;
   category: string;
   tags: string[];
+  coverImage: string;
+  coverAlt: string;
   ogImage: string;
+  githubRepo?: string;
+  videos?: BlogVideoInput[];
   wordCount: number;
   readingTimeMinutes: number;
 }
@@ -79,7 +85,10 @@ export function getPersonNode(): Record<string, unknown> {
     '@type': 'Person',
     '@id': PERSON_ID,
     name: SITE.name,
+    givenName: 'Siddartha',
+    familyName: 'Gupta',
     alternateName: SITE.handle,
+    identifier: SITE.handle,
     url: canonicalUrl('/'),
     mainEntityOfPage: canonicalUrl('/'),
     image: {
@@ -93,6 +102,10 @@ export function getPersonNode(): Record<string, unknown> {
     email: `mailto:${SITE.email}`,
     jobTitle: 'Electronics, Communication and Information Engineer',
     description: SITE.defaultDescription,
+    nationality: {
+      '@type': 'Country',
+      name: SITE.location.country,
+    },
     address: {
       '@type': 'PostalAddress',
       addressLocality: SITE.location.city,
@@ -168,10 +181,11 @@ export function getHomeGraph(): SchemaGraph {
     getWebsiteNode(),
     getWebPageNode({
       url,
+      type: 'ProfilePage',
       name: SITE.defaultTitle,
       description: SITE.defaultDescription,
       ogImage: SITE.defaultOgImage,
-      aboutId: PERSON_ID,
+      mainEntity: { '@id': PERSON_ID },
     }),
   ]);
 }
@@ -228,12 +242,24 @@ export function getBlogIndexGraph(posts: BlogSchemaInput[]): SchemaGraph {
   const breadcrumbId = `${url}#breadcrumb`;
   const listNode = {
     '@type': 'ItemList',
-    itemListElement: posts.map((post, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      url: canonicalUrl(`/blog/${post.id}/`),
-      name: post.title,
-    })),
+    itemListElement: posts.map((post, index) => {
+      const postUrl = canonicalUrl(`/blog/${post.id}/`);
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'BlogPosting',
+          '@id': `${postUrl}#article`,
+          url: postUrl,
+          headline: post.title,
+          description: post.description,
+          datePublished: post.publishedAt.toISOString(),
+          dateModified: post.updatedAt.toISOString(),
+          image: canonicalUrl(post.ogImage),
+          author: { '@id': PERSON_ID },
+        },
+      };
+    }),
   };
 
   return buildGraphSchema([
@@ -259,9 +285,19 @@ export function getBlogIndexGraph(posts: BlogSchemaInput[]): SchemaGraph {
 }
 
 /** Build the complete JSON-LD @graph for an individual blog post page. */
-export function getBlogPostGraph(post: BlogSchemaInput, faqs: FaqEntry[]): SchemaGraph {
+export function getBlogPostGraph(post: BlogSchemaInput): SchemaGraph {
   const url = canonicalUrl(`/blog/${post.id}/`);
   const breadcrumbId = `${url}#breadcrumb`;
+  const videoNodes = (post.videos ?? []).map((video, idx) => ({
+    '@type': 'VideoObject',
+    '@id': `${url}#video-${idx + 1}`,
+    name: video.name,
+    description: video.description,
+    thumbnailUrl: canonicalUrl(video.thumbnailUrl),
+    contentUrl: canonicalUrl(video.contentUrl),
+    uploadDate: post.publishedAt.toISOString(),
+    author: { '@id': PERSON_ID },
+  }));
 
   const articleNode: Record<string, unknown> = {
     '@type': 'BlogPosting',
@@ -271,34 +307,42 @@ export function getBlogPostGraph(post: BlogSchemaInput, faqs: FaqEntry[]): Schem
     headline: post.title,
     alternativeHeadline: post.seoTitle,
     description: post.description,
-    image: buildOgImageObject(post.ogImage, '#articleimage'),
+    image: [
+      buildOgImageObject(post.ogImage, '#articleimage'),
+      {
+        '@type': 'ImageObject',
+        url: canonicalUrl(post.coverImage),
+        contentUrl: canonicalUrl(post.coverImage),
+        caption: post.coverAlt,
+      },
+    ],
     url,
     datePublished: post.publishedAt.toISOString(),
     dateModified: post.updatedAt.toISOString(),
     inLanguage: 'en-US',
+    isAccessibleForFree: true,
     articleSection: post.category,
     keywords: post.tags.join(', '),
+    about: post.tags.map((tag) => ({ '@type': 'Thing', name: tag })),
     wordCount: post.wordCount,
     timeRequired: `PT${post.readingTimeMinutes}M`,
     speakable: {
       '@type': 'SpeakableSpecification',
       cssSelector: ['.article-title', '.article-prose > p:first-of-type'],
     },
+    ...(post.githubRepo
+      ? {
+          mentions: {
+            '@type': 'SoftwareSourceCode',
+            name: post.title,
+            codeRepository: post.githubRepo,
+            url: post.githubRepo,
+          },
+        }
+      : {}),
+    ...(videoNodes.length > 0 ? { video: videoNodes.map((v) => ({ '@id': v['@id'] })) } : {}),
     author: { '@id': PERSON_ID },
     publisher: { '@id': PERSON_ID },
-  };
-
-  const faqNode: Record<string, unknown> = {
-    '@type': 'FAQPage',
-    '@id': `${url}#faq`,
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
   };
 
   return buildGraphSchema([
@@ -322,6 +366,6 @@ export function getBlogPostGraph(post: BlogSchemaInput, faqs: FaqEntry[]): Schem
       ],
       url
     ),
-    faqNode,
+    ...videoNodes,
   ]);
 }

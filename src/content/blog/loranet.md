@@ -1,7 +1,7 @@
 ---
 title: "LoraNet: Accessing the Internet Through LoRa (Hardware Hackathon)"
 seoTitle: "LoraNet: Off-Grid LLM & Email Over LoRa"
-description: "How a 4-person hardware hackathon team built LoraNet using ESP32, LoRa CSS modulation, BLE, and custom packet chunking to query AI and send emergency email off-grid."
+description: "How our 4-person hackathon team built LoraNet with ESP32, LoRa CSS, BLE, and packet chunking to query AI and send emergency email off-grid."
 publishedAt: "2026-03-11"
 updatedAt: "2026-12-16"
 category: "IoT & RF Systems"

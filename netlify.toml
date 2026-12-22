@@ -17,6 +17,30 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/blog/deskbot.html"
+  to = "/blog/deskbot/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/buzzmidi.html"
+  to = "/blog/buzzmidi/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/loranet.html"
+  to = "/blog/loranet/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/chap1.html"
+  to = "/blog/chap1/"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -50,28 +74,34 @@
   for = "/rss.xml"
   [headers.values]
     Content-Type = "application/rss+xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/sitemap.xml"
   [headers.values]
     Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/sitemap-index.xml"
   [headers.values]
     Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/sitemap-0.xml"
   [headers.values]
     Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/llms.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
 
 [[headers]]
   for = "/llms-full.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"

@@ -23,7 +23,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length > 0;
 const canonical = canonicalUrl(`/blog/${post.id}/`);
 const portraitDims = getMediaDimensions('/images/hero/siddartha-gupta.webp');
-const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
+const schema = getBlogPostGraph(toBlogSchemaInput(post));
 ---
 
 <BaseLayout
@@ -71,20 +71,6 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
           <slot />
         </div>
 
-        <section class="faq-section" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" class="section-title">Frequently Asked Questions</h2>
-          <div class="faq-list">
-            {
-              data.faqs.map((faq) => (
-                <details class="faq-item">
-                  <summary>{faq.question}</summary>
-                  <p>{faq.answer}</p>
-                </details>
-              ))
-            }
-          </div>
-        </section>
-
         <aside class="author-card" aria-label="About the author">
           <img
             src="/images/hero/siddartha-gupta.webp"
@@ -128,10 +114,6 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post), data.faqs);
             </nav>
           )
         }
-
-        <p class="article-credit">
-          Made by <a href="https://nyxigale.com/" target="_blank" rel="noopener noreferrer">Nyxigale</a>
-        </p>
       </div>
 
       {
