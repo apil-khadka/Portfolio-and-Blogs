@@ -867,37 +867,6 @@ html.dark .theme-btn .icon-moon {
   color: var(--muted);
 }
 
-.footer-credit-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: -0.75rem;
-}
-
-.footer-credit {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-  opacity: 0.58;
-  transition: opacity 0.2s ease;
-}
-
-.footer-credit a {
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-credit:has(a:hover),
-.footer-credit:has(a:focus-visible) {
-  opacity: 0.9;
-}
-
-.footer-credit a:hover,
-.footer-credit a:focus-visible {
-  color: var(--fg-strong);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
