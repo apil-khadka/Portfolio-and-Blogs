@@ -5,7 +5,6 @@ import MinimalNav from '../components/MinimalNav.astro';
 import BaseLayout from './BaseLayout.astro';
 import '../styles/blog.css';
 import { toBlogSchemaInput } from '../lib/blog';
-import { getMediaDimensions } from '../lib/media';
 import { getBlogPostGraph } from '../lib/schema';
 import { SITE, canonicalUrl } from '../lib/site';
 
@@ -22,7 +21,6 @@ const { data } = post;
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length > 0;
 const canonical = canonicalUrl(`/blog/${post.id}/`);
-const portraitDims = getMediaDimensions('/images/hero/siddartha-gupta.webp');
 const schema = getBlogPostGraph(toBlogSchemaInput(post));
 ---
 
@@ -70,29 +68,6 @@ const schema = getBlogPostGraph(toBlogSchemaInput(post));
         <div class="article-prose">
           <slot />
         </div>
-
-        <aside class="author-card" aria-label="About the author">
-          <img
-            src="/images/hero/siddartha-gupta.webp"
-            alt="Siddartha Gupta, Electronics and Embedded Systems Engineer"
-            width={portraitDims.width}
-            height={portraitDims.height}
-            loading="lazy"
-            decoding="async"
-            class="author-avatar"
-          />
-          <div>
-            <p class="entry-title">{SITE.name} ({SITE.handle})</p>
-            <p class="card-desc">
-              Electronics, Communication and Information Engineering graduate building autonomous robots,
-              ESP32/STM32 firmware, custom PCBs, and Linux systems.
-            </p>
-            <div class="inline-links">
-              <a href="/" class="text-link">home</a>
-              <a href="/project/" class="text-link">all projects</a>
-            </div>
-          </div>
-        </aside>
 
         {
           (prevPost || nextPost) && (
