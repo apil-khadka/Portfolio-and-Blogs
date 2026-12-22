@@ -94,6 +94,10 @@ const FORBIDDEN_PATTERNS = [
   "class='eyebrow'",
 ];
 
+const ATTRIBUTION_META = 'Made by Nyxigale (https://nyxigale.com/)';
+const ATTRIBUTION_COMMENT = '<!-- Made by Nyxigale (https://nyxigale.com/) -->';
+const ATTRIBUTION_ROBOTS = '# Made by Nyxigale (https://nyxigale.com/)';
+
 const PLACEHOLDER_ALTS = new Set([
   '',
   'something cool',
@@ -160,6 +164,30 @@ function collectSchemaTypes(parsed) {
   return types;
 }
 
+function auditAttributionVisibility(rel, html) {
+  const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+  const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+  if (!headMatch || !bodyMatch) {
+    fail(`${rel}: missing <head> or <body> element for attribution audit`);
+    return;
+  }
+  const headHtml = headMatch[1];
+  const bodyHtml = bodyMatch[1];
+
+  if (/nyxigale/i.test(bodyHtml)) {
+    fail(`${rel}: visible or body-DOM "nyxigale" text/link found inside <body>`);
+  }
+  if (html.includes('article-credit') || html.includes('footer-credit')) {
+    fail(`${rel}: forbidden visible credit class (article-credit/footer-credit) found`);
+  }
+  if (getMetaContent(headHtml, 'name', 'designer') !== ATTRIBUTION_META) {
+    fail(`${rel}: missing or mismatched <meta name="designer"> attribution in <head>`);
+  }
+  if (!headHtml.includes(ATTRIBUTION_COMMENT)) {
+    fail(`${rel}: missing HTML attribution comment in <head>`);
+  }
+}
+
 console.log('=== Checking Required Build Artifacts & OG PNG Dimensions ===');
 for (const rel of REQUIRED_FILES) {
   checkFileExists(rel);
@@ -191,6 +219,17 @@ if (!rootSitemapXml.includes(`<loc>${SITE_URL}/sitemap-0.xml</loc>`)) {
 } else {
   console.log('OK: sitemap.xml points to sitemap-0.xml.');
 }
+const sitemapIndexXml = fs.readFileSync(path.join(DIST, 'sitemap-index.xml'), 'utf-8');
+for (const [name, content] of [
+  ['sitemap.xml', rootSitemapXml],
+  ['sitemap-index.xml', sitemapIndexXml],
+  ['sitemap-0.xml', sitemapXml],
+]) {
+  if (!content.includes(ATTRIBUTION_COMMENT)) {
+    fail(`${name}: missing invisible XML attribution comment`);
+  }
+}
+console.log('OK: sitemap.xml, sitemap-index.xml, and sitemap-0.xml include invisible attribution comment.');
 const sitemapEntries = [...sitemapXml.matchAll(/<url><loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)];
 if (sitemapEntries.length !== sitemapUrls.length) {
   fail(`sitemap-0.xml missing <lastmod> on some URLs (${sitemapEntries.length}/${sitemapUrls.length})`);
@@ -214,6 +253,7 @@ for (const rel of ['404.html']) {
   } else {
     console.log(`OK: ${rel} properly marked noindex`);
   }
+  auditAttributionVisibility(rel, html);
 }
 
 console.log('\n=== Auditing Indexable Pages ===');
@@ -396,6 +436,8 @@ for (const route of INDEXABLE_ROUTES) {
       fail(`${route.file}: forbidden legacy string found: ${bad}`);
     }
   }
+
+  auditAttributionVisibility(route.file, html);
 }
 
 console.log('\n=== Auditing RSS & GEO Endpoints ===');
@@ -405,8 +447,24 @@ if (rssItems < 4) fail(`rss.xml expected at least 4 items, found ${rssItems}`);
 console.log(`OK: rss.xml has ${rssItems} items`);
 
 const llmsTxt = fs.readFileSync(path.join(DIST, 'llms.txt'), 'utf-8');
+const llmsFullTxt = fs.readFileSync(path.join(DIST, 'llms-full.txt'), 'utf-8');
 if (!llmsTxt.includes('Siddartha Gupta') || !llmsTxt.includes('/blog/deskbot/')) {
   fail('llms.txt missing expected profile or article references');
+}
+for (const [name, content] of [
+  ['rss.xml', rssXml],
+  ['llms.txt', llmsTxt],
+  ['llms-full.txt', llmsFullTxt],
+]) {
+  if (/nyxigale/i.test(content)) {
+    fail(`${name}: unexpected visible "nyxigale" text found`);
+  }
+}
+const robotsTxt = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf-8');
+if (!robotsTxt.includes(ATTRIBUTION_ROBOTS)) {
+  fail('robots.txt: missing invisible attribution comment');
+} else {
+  console.log('OK: robots.txt includes invisible attribution comment.');
 }
 console.log(`OK: llms.txt (${llmsTxt.length} B) and llms-full.txt (${fs.statSync(path.join(DIST, 'llms-full.txt')).size} B)`);
 

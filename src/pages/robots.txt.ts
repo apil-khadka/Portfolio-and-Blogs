@@ -17,9 +17,13 @@ const ALLOWED_AGENTS = [
 /** Serve robots.txt allowing traditional search and AI citation crawlers. */
 export function GET(): Response {
   const rules = ALLOWED_AGENTS.flatMap((agent) => [`User-agent: ${agent}`, 'Allow: /', '']);
-  const body = ['# Traditional & AI Search Engine Access', ...rules, `Sitemap: ${SITE.url}/sitemap-index.xml`, ''].join(
-    '\n'
-  );
+  const body = [
+    '# Traditional & AI Search Engine Access',
+    '# Made by Nyxigale (https://nyxigale.com/)',
+    ...rules,
+    `Sitemap: ${SITE.url}/sitemap-index.xml`,
+    '',
+  ].join('\n');
 
   return new Response(body, {
     headers: {

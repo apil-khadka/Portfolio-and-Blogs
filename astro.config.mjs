@@ -105,6 +105,28 @@ function rehypeEnhanceContent() {
   };
 }
 
+/** Inject invisible XML attribution comment into Astro-generated sitemap files. */
+function sitemapAttributionComment() {
+  const COMMENT = '<!-- Made by Nyxigale (https://nyxigale.com/) -->';
+  return {
+    name: 'sitemap-attribution-comment',
+    hooks: {
+      /** @param {{ dir: URL }} opts */
+      'astro:build:done': ({ dir }) => {
+        const outDir = fileURLToPath(dir);
+        for (const filename of ['sitemap-index.xml', 'sitemap-0.xml']) {
+          const filePath = path.join(outDir, filename);
+          if (!fs.existsSync(filePath)) continue;
+          const xml = fs.readFileSync(filePath, 'utf8');
+          if (xml.includes(COMMENT)) continue;
+          const updated = xml.replace(/^(<\?xml[^>]*\?>)/, `$1\n${COMMENT}\n`);
+          fs.writeFileSync(filePath, updated, 'utf8');
+        }
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site: 'https://awakesid.netlify.app',
   trailingSlash: 'always',
@@ -133,6 +155,7 @@ export default defineConfig({
         return { ...item, changefreq: 'monthly', priority: 0.7, ...(latestPostDate ? { lastmod: latestPostDate } : {}) };
       },
     }),
+    sitemapAttributionComment(),
   ],
   markdown: {
     processor: unified({
